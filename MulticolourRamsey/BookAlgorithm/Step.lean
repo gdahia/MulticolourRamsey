@@ -58,13 +58,10 @@ lemma epsilon_mul_sub_one_le {r : ℕ} (hr : 0 < r) {l lam0 x x' : ℝ} (hl : l 
 lemma epsilon_mul_exp_mul_sub_le {r : ℕ} (hr : 0 < r) {lam0 l A T x x' : ℝ} (hT : 0 ≤ T)
     (hx : 0 ≤ x) (hA : A - T ≤ x) (h : beta r * exp (-C r * √(l + 1)) * x ≤ x') :
     epsilon r lam0 * exp (-C r * √(l + 1)) * A - T ≤ x' := by
-  have hε := (epsilon_pos hr lam0).le
   have he := exp_pos (-C r * √(l + 1))
-  have he1 : exp (-C r * √(l + 1)) ≤ 1 :=
-    exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (C_nonneg _))
-      (sqrt_nonneg _))
-  linarith [mul_le_mul_of_nonneg_left hA (mul_nonneg hε he.le),
-    mul_nonneg (sub_nonneg.2 ((mul_le_mul (epsilon_le_one hr lam0) he1 he.le
+  linarith [mul_le_mul_of_nonneg_left hA (mul_nonneg (epsilon_pos hr lam0).le he.le),
+    mul_nonneg (sub_nonneg.2 ((mul_le_mul (epsilon_le_one hr lam0) (exp_le_one_iff.2
+      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (C_nonneg r)) (sqrt_nonneg _))) he.le
       zero_le_one).trans_eq (mul_one 1))) hT,
     mul_le_mul_of_nonneg_right (epsilon_le_beta hr lam0) (mul_nonneg he.le hx)]
 
@@ -76,9 +73,8 @@ variable {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K] [DecidableEq K]
 /-- The elements of `X` other than `x` are neighbours of `x` in some colour. -/
 lemma card_sub_one_le_sum_card_colNeighbors_inter (χ : TopEdgeLabeling V K) (x : V)
     (X : Finset V) : #X - 1 ≤ ∑ j, #(colNeighbors χ j x ∩ X) := by
-  refine (pred_card_le_card_erase (a := x)).trans ((card_le_card ?_).trans card_biUnion_le)
-  rw [← biUnion_inter, biUnion_colNeighbors]
-  exact subset_inter (erase_subset_erase x (subset_univ X)) (erase_subset x X)
+  rw [sum_card_colNeighbors_inter]
+  exact pred_card_le_card_erase
 
 /-- For every vertex `x` there is a colour `j` such that at least `(|X| - 1) / r` elements of `X`
 are neighbours of `x` of colour `j`. -/
@@ -115,9 +111,9 @@ lemma exists_steps_eq_succ_of_colourStep (hK : 0 < Fintype.card K) (ht : 2 ≤ t
     Y := Function.update s.Y j Y'
     T := Function.update s.T j (insert x (s.T j))
     boosts := s.boosts
-    monochromaticOf := ?_
-    monochromaticBetween_Y := ?_
-    monochromaticBetween_X := ?_
+    isClique := ?_
+    adj_Y := ?_
+    adj_X := ?_
     disjoint_Y := ?_
     disjoint_X := ?_
     card_T_le := ?_
@@ -127,34 +123,33 @@ lemma exists_steps_eq_succ_of_colourStep (hK : 0 < Fintype.card K) (ht : 2 ≤ t
     le_card_X := ?_ }, ?_⟩
   · intro i
     rcases eq_or_ne i j with rfl | hij
-    · rw [Function.update_self, coe_insert, TopEdgeLabeling.monochromaticOf_insert (by simpa)]
-      refine ⟨s.monochromaticOf i, ?_⟩
-      intro y hy
-      rw [EdgeLabeling.get_comm]
-      exact s.monochromaticBetween_X i hy (mem_coe.2 hx) _
+    · rw [Function.update_self, coe_insert, isClique_insert]
+      refine ⟨s.isClique i, ?_⟩
+      intro y hy _
+      exact (s.adj_X i y hy x hx).symm
     · rw [Function.update_of_ne hij]
-      exact s.monochromaticOf i
+      exact s.isClique i
   · intro i
     rcases eq_or_ne i j with rfl | hij
     · rw [Function.update_self, Function.update_self]
-      intro a ha b hb hab
+      intro a ha b hb
       obtain ⟨hbx, hbY⟩ := mem_inter.1 (hY' hb)
-      rcases mem_insert.1 (mem_coe.1 ha) with rfl | ha
-      · exact (mem_colNeighbors.1 hbx).2
-      · exact s.monochromaticBetween_Y i ha (mem_coe.2 hbY) hab
+      rcases mem_insert.1 ha with rfl | ha
+      · exact mem_colNeighbors_iff_adj.1 hbx
+      · exact s.adj_Y i a ha b hbY
     · rw [Function.update_of_ne hij, Function.update_of_ne hij]
-      exact s.monochromaticBetween_Y i
+      exact s.adj_Y i
   · intro i
     rcases eq_or_ne i j with rfl | hij
     · rw [Function.update_self]
-      intro a ha b hb hab
+      intro a ha b hb
       obtain ⟨hbx, hbX⟩ := mem_inter.1 hb
-      rcases mem_insert.1 (mem_coe.1 ha) with rfl | ha
-      · exact (mem_colNeighbors.1 hbx).2
-      · exact s.monochromaticBetween_X i ha (mem_coe.2 (hX' hbX)) hab
+      rcases mem_insert.1 ha with rfl | ha
+      · exact mem_colNeighbors_iff_adj.1 hbx
+      · exact s.adj_X i a ha b (hX' hbX)
     · rw [Function.update_of_ne hij]
-      exact (s.monochromaticBetween_X i).subset_right
-        (coe_subset.2 (inter_subset_right.trans hX'))
+      intro a ha b hb
+      exact s.adj_X i a ha b (hX' (mem_of_mem_inter_right hb))
   · intro i
     rcases eq_or_ne i j with rfl | hij
     · rw [Function.update_self, Function.update_self, disjoint_insert_left]
@@ -178,10 +173,8 @@ lemma exists_steps_eq_succ_of_colourStep (hK : 0 < Fintype.card K) (ht : 2 ≤ t
   · intro i
     rcases eq_or_ne i j with rfl | hij
     · rw [Function.update_self, Function.update_self, card_insert_of_notMem hxT, pow_succ]
-      have hu : (0 : ℝ) ≤ 1 - 1 / t := by
-        rw [sub_nonneg, div_le_one (by positivity)]
-        exact_mod_cast (by grind : 1 ≤ t)
-      linarith [mul_le_mul_of_nonneg_right (s.le_minColDensity i) hu,
+      linarith [mul_le_mul_of_nonneg_right (s.le_minColDensity i) (sub_nonneg.2
+          (div_le_one_of_le₀ (Nat.one_le_cast.2 (by grind)) (Nat.cast_nonneg t))),
         div_eq_mul_one_div (χ.minColDensity i s.X (s.Y i) - p + δ) (t : ℝ),
         TopEdgeLabeling.minColDensity_anti (χ := χ) (i := i) (Y := Y')
           (inter_subset_right (s₁ := colNeighbors χ i x) (s₂ := X'))]
@@ -227,9 +220,9 @@ lemma exists_steps_eq_succ_of_boostStep (hK : 0 < Fintype.card K) (ht : 2 ≤ t)
     Y := Function.update s.Y ℓ Y'
     T := s.T
     boosts := Function.update s.boosts ℓ (l :: s.boosts ℓ)
-    monochromaticOf := s.monochromaticOf
-    monochromaticBetween_Y := ?_
-    monochromaticBetween_X := fun i ↦ (s.monochromaticBetween_X i).subset_right (coe_subset.2 hX')
+    isClique := s.isClique
+    adj_Y := ?_
+    adj_X := fun i a ha b hb ↦ s.adj_X i a ha b (hX' hb)
     disjoint_Y := ?_
     disjoint_X := fun i ↦ (s.disjoint_X i).mono_right hX'
     card_T_le := s.card_T_le
@@ -240,9 +233,10 @@ lemma exists_steps_eq_succ_of_boostStep (hK : 0 < Fintype.card K) (ht : 2 ≤ t)
   · intro i
     rcases eq_or_ne i ℓ with rfl | hi
     · rw [Function.update_self]
-      exact (s.monochromaticBetween_Y i).subset_right (coe_subset.2 hY')
+      intro a ha b hb
+      exact s.adj_Y i a ha b (hY' hb)
     · rw [Function.update_of_ne hi]
-      exact s.monochromaticBetween_Y i
+      exact s.adj_Y i
   · intro i
     rcases eq_or_ne i ℓ with rfl | hi
     · rw [Function.update_self]

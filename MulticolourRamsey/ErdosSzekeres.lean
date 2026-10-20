@@ -5,7 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import MulticolourRamsey.ColourDensity
+public import Mathlib.Basic.Real.Basic
 public import MulticolourRamsey.MonoBook
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -29,39 +29,11 @@ public section
 open Finset
 open Fintype (card)
 
-namespace SimpleGraph.TopEdgeLabeling
-
-variable {V K : Type*} [Fintype V] [DecidableEq V] [DecidableEq K]
-
-open EdgeLabeling
-
-/-- A vertex `x` joined in colour `j` to every vertex of a monochromatic book `(A, W)` of colour
-`j` can be added to `A`. -/
-lemma IsMonoBook.insert {χ : TopEdgeLabeling V K} {j : K} {A W : Finset V} {x : V}
-    (h : χ.IsMonoBook j A W) (hA : A ⊆ colNeighbors χ j x) (hW : W ⊆ colNeighbors χ j x) :
-    χ.IsMonoBook j (insert x A) W := by
-  obtain ⟨hAW, hA', hAW'⟩ := h
-  refine ⟨disjoint_insert_left.2 ⟨fun hx ↦ notMem_colNeighbors_self (hW hx), hAW⟩, ?_, ?_⟩
-  · rw [coe_insert, monochromaticOf_insert fun hx ↦ notMem_colNeighbors_self (hA (mem_coe.1 hx))]
-    exact ⟨hA', fun y hy ↦ (mem_colNeighbors.1 (hA (mem_coe.1 hy))).2⟩
-  · rw [coe_insert, Set.insert_eq, monochromaticBetween_union_left,
-      monochromaticBetween_singleton_left]
-    exact ⟨fun y hy _ ↦ (mem_colNeighbors.1 (hW (mem_coe.1 hy))).2, hAW'⟩
-
-end SimpleGraph.TopEdgeLabeling
-
 namespace MulticolourRamsey
 
 open SimpleGraph
 
 variable {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K] [DecidableEq K]
-
-/-- A vertex `x ∈ U` has `|U| - 1` neighbours in `U`, counted over all colours. -/
-lemma sum_card_colNeighbors_inter (χ : TopEdgeLabeling V K) {U : Finset V} {x : V} (hx : x ∈ U) :
-    ∑ i, #(colNeighbors χ i x ∩ U) = #U - 1 := by
-  rw [← card_biUnion fun i _ j _ hij ↦
-      (colNeighbors_disjoint hij x).mono inter_subset_left inter_subset_left,
-    ← biUnion_inter, biUnion_colNeighbors, erase_inter, univ_inter, card_erase_of_mem hx]
 
 /-- If `x ∈ U` has fewer than `(1 / r - ε) * |U| - 1` neighbours of colour `ℓ` in `U`, then it has
 at least `(1 + ε) / r * |U|` neighbours in `U` in some colour. -/
@@ -71,20 +43,32 @@ lemma exists_le_card_colNeighbors_inter {χ : TopEdgeLabeling V K} {ε : ℝ} (h
     ∃ j, (1 + ε) / card K * #U ≤ #(colNeighbors χ j x ∩ U) := by
   by_contra! h
   have hK : (1 : ℝ) ≤ card K := mod_cast (Fintype.card_pos_iff.2 ⟨ℓ⟩ : 0 < card K)
-  have hsum : (#U : ℝ) - 1 = ∑ i, (#(colNeighbors χ i x ∩ U) : ℝ) := by
-    rw [← Nat.cast_sum, sum_card_colNeighbors_inter χ hx, Nat.cast_pred (card_pos.2 ⟨x, hx⟩)]
+  have hsum : (#U : ℝ) - 1 = #(colNeighbors χ ℓ x ∩ U) +
+      ∑ i ∈ univ.erase ℓ, (#(colNeighbors χ i x ∩ U) : ℝ) := by
+    rw [add_sum_erase univ (fun i ↦ (#(colNeighbors χ i x ∩ U) : ℝ)) (mem_univ ℓ),
+      ← Nat.cast_sum, sum_card_colNeighbors_inter, card_erase_of_mem hx,
+      Nat.cast_pred (card_pos.2 ⟨x, hx⟩)]
   have hrest : ∑ i ∈ univ.erase ℓ, (#(colNeighbors χ i x ∩ U) : ℝ) ≤
       (card K - 1) * ((1 + ε) / card K * #U) := by
-    refine (sum_le_sum fun i _ ↦ (h i).le).trans_eq ?_
-    rw [sum_const, card_erase_of_mem (mem_univ ℓ), card_univ, nsmul_eq_mul,
-      Nat.cast_pred (Fintype.card_pos_iff.2 ⟨ℓ⟩)]
-  rw [← add_sum_erase univ _ (mem_univ ℓ)] at hsum
+    refine (sum_le_card_nsmul _ _ ((1 + ε) / card K * #U) ?_).trans_eq ?_
+    · intro i _
+      exact (h i).le
+    · rw [card_erase_of_mem (mem_univ ℓ), card_univ, nsmul_eq_mul,
+        Nat.cast_pred (Fintype.card_pos_iff.2 ⟨ℓ⟩)]
   have hident : (1 / card K - ε) * #U + (card K - 1) * ((1 + ε) / card K * #U) =
       (1 - ε / card K) * #U := by
     field_simp
     ring
   nlinarith [mul_nonneg (div_nonneg hε (by positivity : (0 : ℝ) ≤ card K))
     (Nat.cast_nonneg (α := ℝ) #U)]
+
+omit [Fintype V] in
+/-- Adding a vertex `x ∉ S j` to `S j` increases `∑ i, |S i|` by one. -/
+lemma sum_card_update_insert {S : K → Finset V} {j : K} {x : V} (hx : x ∉ S j) :
+    ∑ i, #(Function.update S j (insert x (S j)) i) = ∑ i, #(S i) + 1 := by
+  simp only [Function.apply_update fun _ ↦ Finset.card]
+  rw [sum_update_of_mem (mem_univ j), card_insert_of_notMem hx, sdiff_singleton_eq_erase,
+    add_right_comm, add_sum_erase _ (fun i ↦ #(S i)) (mem_univ j)]
 
 /-- **Lemma 5.2**. For every set `U` of vertices and every `ε ≥ 0` there are sets `S i`, for each
 colour `i`, and `W ⊆ U` such that `(S i, W)` is a monochromatic book of colour `i` for every `i`,
@@ -121,10 +105,7 @@ lemma exists_isMonoBook_colNeighbors_ge (χ : TopEdgeLabeling V K) {ε : ℝ} (h
           exact (hbook i).insert ((hS i).trans inter_subset_left) (hW.trans inter_subset_left)
         · rw [Function.update_of_ne hij]
           exact hbook i
-      · rw [← add_sum_erase univ _ (mem_univ j), Function.update_self,
-          card_insert_of_notMem fun h ↦ hxU (hS j h),
-          sum_congr rfl fun i hi ↦ by rw [Function.update_of_ne (ne_of_mem_erase hi)],
-          add_right_comm, add_sum_erase univ (fun i ↦ #(S i)) (mem_univ j), pow_succ, mul_assoc]
+      · rw [sum_card_update_insert fun h ↦ hxU (hS j h), pow_succ, mul_assoc]
         exact (mul_le_mul_of_nonneg_left hj (by positivity)).trans hcard
 
 end MulticolourRamsey

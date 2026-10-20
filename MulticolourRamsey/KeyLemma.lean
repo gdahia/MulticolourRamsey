@@ -54,14 +54,12 @@ private lemma sum_indicator_sub_mul_indicator_sub {A B Y : Finset V} (hA : A ⊆
     ∑ z, ((if z ∈ A then (1 : ℝ) else 0) - p * if z ∈ Y then 1 else 0) *
         ((if z ∈ B then (1 : ℝ) else 0) - p * if z ∈ Y then 1 else 0) =
       #(A ∩ B) - p * #A - p * #B + p ^ 2 * #Y := by
-  have hterm (z : V) : ((if z ∈ A then (1 : ℝ) else 0) - p * if z ∈ Y then 1 else 0) *
-      ((if z ∈ B then (1 : ℝ) else 0) - p * if z ∈ Y then 1 else 0) =
-      (if z ∈ A ∩ B then (1 : ℝ) else 0) - p * (if z ∈ A then 1 else 0) -
-        p * (if z ∈ B then 1 else 0) + p ^ 2 * if z ∈ Y then 1 else 0 := by
+  trans ∑ z, ((if z ∈ A ∩ B then (1 : ℝ) else 0) - p * (if z ∈ A then 1 else 0) -
+    p * (if z ∈ B then 1 else 0) + p ^ 2 * if z ∈ Y then 1 else 0)
+  · congr with z
     grind
-  rw [Fintype.sum_congr _ _ hterm]
-  simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_boole, filter_mem_eq_inter,
-    univ_inter]
+  · simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_boole, filter_mem_eq_inter,
+      univ_inter]
 
 /-- The vector `σ_i(x) = (𝟙_N - p * 𝟙_Y) / √c` of the proof of the key lemma, with
 `N = N'_i(x)`. -/

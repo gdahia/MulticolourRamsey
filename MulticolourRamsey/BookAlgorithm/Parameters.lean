@@ -184,8 +184,8 @@ lemma four_mul_log_mul_div_lambda₀_le (hr : 0 < r) (hp0 : 0 < p) (hp1 : p ≤ 
   have hs := four_mul_log_le_sqrt_lambda₀ hr hp0 hp1 hμ
   rw [div_le_iff₀ (by linarith [one_le_lambda₀ hr hp0 hp1 hμ]),
     ← sq_sqrt (lambda₀_nonneg r p μ)]
-  have h : 4 * log (μ ^ 2 / p) ≤ √(lambda₀ r p μ) ^ 2 := by nlinarith
-  linarith [mul_le_mul_of_nonneg_right h (Nat.cast_nonneg (α := ℝ) t)]
+  linarith [mul_le_mul_of_nonneg_right (by nlinarith : 4 * log (μ ^ 2 / p) ≤ √(lambda₀ r p μ) ^ 2)
+    (Nat.cast_nonneg (α := ℝ) t)]
 
 lemma four_mul_log_sq_div_lambda₀ (hr : 0 < r) (hp0 : 0 < p) (hp1 : p ≤ 1)
     (hμ : 2 ^ 10 ≤ μ) :
@@ -231,17 +231,15 @@ lemma exp_neg_le_epsilon (hr : 0 < r) (hp0 : 0 < p) (hp1 : p ≤ 1)
     (hμ : 2 ^ 10 * (r : ℝ) ^ 3 ≤ μ) :
     exp (-(μ * log (μ ^ 2 / p) / 4)) ≤ epsilon r (lambda₀ r p μ) := by
   have hC := C_pos hr
-  have hs := sqrt_lambda₀ hr hp0 hp1 (two_pow_ten_le hr hμ)
-  have h4 := four_le_sqrt_lambda₀ hr hp0 hp1 hμ
   have hμL : μ * log (μ ^ 2 / p) = 8 * C r * √(lambda₀ r p μ) := by
-    rw [hs]
+    rw [sqrt_lambda₀ hr hp0 hp1 (two_pow_ten_le hr hμ)]
     field_simp
   rw [epsilon, hμL]
   refine le_trans ?_ (mul_le_mul (exp_neg_nine_mul_le hr) (exp_le_exp.2
     (mul_le_mul_of_nonpos_left (sqrt_add_one_le_sqrt_add_one (lambda₀_nonneg r p μ))
       (neg_nonpos.2 hC.le))) (exp_nonneg _) (div_nonneg (beta_pos r).le (Nat.cast_nonneg r)))
   rw [← exp_add, exp_le_exp]
-  nlinarith [four_mul_le_C hr, mul_le_mul_of_nonneg_left h4 hC.le]
+  nlinarith [four_mul_le_C hr, mul_le_mul_of_nonneg_left (four_le_sqrt_lambda₀ hr hp0 hp1 hμ) hC.le]
 
 /-! ### The lower bound for the sets `Y i` -/
 
@@ -269,11 +267,10 @@ lemma exp_neg_le_pow_of_le (hr : 0 < r) (hp0 : 0 < p) (hp1 : p ≤ 1) (hμ : 2 ^
 
 lemma exp_neg_le_one_sub_pow (hμ : 2 ^ 10 ≤ μ) {n : ℕ} (hn : n ≤ 2 * t) :
     exp (-(3 * t / μ ^ 2)) ≤ (1 - 3 / 4 / μ ^ 2) ^ n := by
-  have hμ2 : (2 : ℝ) ^ 20 ≤ μ ^ 2 := by nlinarith
   have hx0 : 0 ≤ 3 / 4 / μ ^ 2 := by positivity
   have hx : 3 / 4 / μ ^ 2 ≤ 1 / 2 := by
     rw [div_le_iff₀ (by positivity)]
-    linarith
+    nlinarith
   refine le_trans ?_ (pow_le_pow_of_le_one (by linarith) (by linarith) hn)
   refine le_trans (le_of_eq ?_) (pow_le_pow_left₀ (exp_nonneg _)
     (exp_neg_two_mul_le_one_sub hx0 hx) (2 * t))

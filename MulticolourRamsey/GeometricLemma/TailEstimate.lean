@@ -40,7 +40,6 @@ namespace MulticolourRamsey
 lemma two_mul_le_C_mul_sqrt_sq_div {r : ℕ} (hr : 0 < r) (j : ℕ) :
     2 * (j : ℝ) ≤ C r * √((j : ℝ) ^ 2 / (3 * (r : ℝ) ^ 3)) := by
   have hr' : (0 : ℝ) < r := mod_cast hr
-  have hs : 0 < √(r : ℝ) := sqrt_pos.2 hr'
   have h : (j : ℝ) / (2 * r * √r) ≤ √((j : ℝ) ^ 2 / (3 * (r : ℝ) ^ 3)) := by
     refine le_sqrt_of_sq_le ?_
     rw [div_pow, mul_pow, mul_pow, sq_sqrt hr'.le]
@@ -74,10 +73,9 @@ lemma one_add_six_mul_lt_three_pow {r : ℕ} (hr : 0 < r) :
 lemma. -/
 lemma beta_add_lt_one {r : ℕ} (hr : 0 < r) :
     beta r + 3 ^ r * r * (6 * r * beta r) < 1 := by
-  have h := one_add_six_mul_lt_three_pow hr
   rw [beta]
   field_simp
-  linarith
+  linarith [one_add_six_mul_lt_three_pow hr]
 
 variable {γ K : Type*} [Fintype K]
 
@@ -106,27 +104,34 @@ lemma exists_sq_div_sub_one_le [Nonempty K] {D : K → γ → ℝ} {p : γ} {j :
 
 variable [DecidableEq K] {P : Finset γ} {W : γ → ℝ} {D : K → γ → ℝ}
 
+/-- Lemma 3.3 at the point `(3 * r * D i p)_i`, multiplied by a weight `w ≥ 0`. -/
+lemma mul_specialFun_le_ite [Nonempty K] {w : ℝ} (hw : 0 ≤ w) {p : γ} :
+    w * specialFun (fun i ↦ 3 * Fintype.card K * D i p) ≤
+      if ∀ i, -1 ≤ D i p then
+        3 ^ Fintype.card K * Fintype.card K * (w * exp (sqrtSum D p)) else -w := by
+  have hr : (0 : ℝ) < Fintype.card K := mod_cast Fintype.card_pos
+  split_ifs with h
+  · rw [sqrtSum]
+    linarith [mul_le_mul_of_nonneg_left (specialFun_le (fun i ↦ 3 * Fintype.card K * D i p)
+      (a := 3 * Fintype.card K) (by positivity)) hw]
+  · push Not at h
+    obtain ⟨i, hi⟩ := h
+    have hi' : 3 * Fintype.card K * D i p < -(3 * Fintype.card K) := by nlinarith
+    linarith [mul_le_mul_of_nonneg_left
+      (specialFun_le_neg_one (z := fun i ↦ 3 * Fintype.card K * D i p) hi') hw]
+
 /-- The inequality `1 - ℙ(E) ≤ 3 ^ r * r * 𝔼[exp (∑ i, √(Z_i + 3 * r)) 𝟙_E]` of the proof of
 Lemma 3.1, which follows from Lemma 3.3 and `𝔼 f(Z_1, …, Z_r) ≥ 0`. -/
 lemma one_sub_sum_filter_le [Nonempty K] (hW : ∀ p ∈ P, 0 ≤ W p) (hW1 : ∑ p ∈ P, W p = 1)
     (hf : 0 ≤ ∑ p ∈ P, W p * specialFun fun i ↦ 3 * Fintype.card K * D i p) :
     1 - ∑ p ∈ P with ∀ i, -1 ≤ D i p, W p ≤ 3 ^ Fintype.card K * Fintype.card K *
       ∑ p ∈ P with ∀ i, -1 ≤ D i p, W p * exp (sqrtSum D p) := by
-  have hr : (0 : ℝ) < Fintype.card K := mod_cast Fintype.card_pos
-  have key : ∀ p ∈ P, W p * specialFun (fun i ↦ 3 * Fintype.card K * D i p) ≤
-      if ∀ i, -1 ≤ D i p then
-        3 ^ Fintype.card K * Fintype.card K * (W p * exp (sqrtSum D p)) else -W p := by
+  have h : 0 ≤ ∑ p ∈ P, if ∀ i, -1 ≤ D i p then
+      3 ^ Fintype.card K * Fintype.card K * (W p * exp (sqrtSum D p)) else -W p := by
+    refine hf.trans ?_
+    apply sum_le_sum
     intro p hp
-    split_ifs with h
-    · rw [sqrtSum]
-      linarith [mul_le_mul_of_nonneg_left (specialFun_le (fun i ↦ 3 * Fintype.card K * D i p)
-        (a := 3 * Fintype.card K) (by positivity)) (hW p hp)]
-    · push Not at h
-      obtain ⟨i, hi⟩ := h
-      have hi' : 3 * Fintype.card K * D i p < -(3 * Fintype.card K) := by nlinarith
-      linarith [mul_le_mul_of_nonneg_left
-        (specialFun_le_neg_one (z := fun i ↦ 3 * Fintype.card K * D i p) hi') (hW p hp)]
-  have h := hf.trans (sum_le_sum key)
+    exact mul_specialFun_le_ite (hW p hp)
   rw [sum_ite, sum_neg_distrib, ← mul_sum] at h
   linarith [sum_filter_add_sum_filter_not P (fun p ↦ ∀ i, -1 ≤ D i p) W]
 
@@ -141,9 +146,28 @@ lemma sum_filter_forall_le [Nonempty K]
   rw [neg_add_cancel, sqrt_zero, mul_zero, exp_zero, mul_one] at h
   refine (le_of_eq ?_).trans h
   congr 1
-  refine filter_congr ?_
-  intro p _
-  exact ⟨fun h ↦ ⟨h i, fun j _ ↦ h j⟩, fun h j ↦ by grind⟩
+  apply filter_congr
+  grind
+
+/-- The elements `p` of `E` with `⌊∑ i, √(3 * r * D i p + 3 * r)⌋ = j` have
+`D i p ≥ j ^ 2 / (3 * r ^ 3) - 1` for some colour `i`, so their weight is at most the sum over
+`i` of the weights of these sets. -/
+lemma sum_filter_floor_eq_le_sum [Nonempty K] (hW : ∀ p ∈ P, 0 ≤ W p) (j : ℕ) :
+    ∑ p ∈ P with (∀ i, -1 ≤ D i p) ∧ ⌊sqrtSum D p⌋₊ = j, W p ≤
+      ∑ i, ∑ p ∈ P with (j : ℝ) ^ 2 / (3 * (Fintype.card K : ℝ) ^ 3) - 1 ≤ D i p ∧
+        ∀ j, j ≠ i → -1 ≤ D j p, W p := by
+  simp_rw [sum_filter]
+  rw [sum_comm]
+  apply sum_le_sum
+  intro p hp
+  split_ifs with h
+  · obtain ⟨hD, rfl⟩ := h
+    obtain ⟨i, hi⟩ := exists_sq_div_sub_one_le hD (Nat.floor_le (sqrtSum_nonneg D p))
+    refine le_trans ?_ (single_le_sum (fun i _ ↦ ite_nonneg (hW p hp) le_rfl) (mem_univ i))
+    simp [hi, hD]
+  · apply sum_nonneg
+    intro i _
+    exact ite_nonneg (hW p hp) le_rfl
 
 /-- The weight of the set of the elements of `E` with `⌊∑ i, √(3 * r * D i p + 3 * r)⌋ = j` is at
 most `r * β * exp (-2 * j)` if the conclusion of Lemma 3.1 fails. -/
@@ -152,27 +176,14 @@ lemma sum_filter_floor_eq_le [Nonempty K] (hW : ∀ p ∈ P, 0 ≤ W p)
       beta (Fintype.card K) * exp (-C (Fintype.card K) * √(l + 1))) (j : ℕ) :
     ∑ p ∈ P with (∀ i, -1 ≤ D i p) ∧ ⌊sqrtSum D p⌋₊ = j, W p ≤
       Fintype.card K * beta (Fintype.card K) * exp (-(2 * j)) := by
-  have h1 : ∑ p ∈ P with (∀ i, -1 ≤ D i p) ∧ ⌊sqrtSum D p⌋₊ = j, W p ≤
-      ∑ i, ∑ p ∈ P with (j : ℝ) ^ 2 / (3 * (Fintype.card K : ℝ) ^ 3) - 1 ≤ D i p ∧
-        ∀ j, j ≠ i → -1 ≤ D j p, W p := by
-    simp_rw [sum_filter]
-    rw [sum_comm]
-    refine sum_le_sum ?_
-    intro p hp
-    split_ifs with h
-    · obtain ⟨hD, rfl⟩ := h
-      obtain ⟨i, hi⟩ := exists_sq_div_sub_one_le hD (Nat.floor_le (sqrtSum_nonneg D p))
-      refine le_trans (le_of_eq ?_) (single_le_sum (fun i _ ↦ ite_nonneg (hW p hp) le_rfl)
-        (mem_univ i))
-      simp [hi, hD]
-    · exact sum_nonneg fun i _ ↦ ite_nonneg (hW p hp) le_rfl
-  have h2 (i : K) : ∑ p ∈ P with (j : ℝ) ^ 2 / (3 * (Fintype.card K : ℝ) ^ 3) - 1 ≤ D i p ∧
-      ∀ j, j ≠ i → -1 ≤ D j p, W p ≤ beta (Fintype.card K) * exp (-(2 * j)) := by
-    refine (H _ i (by linarith [(by positivity : (0 : ℝ) ≤ j ^ 2 / (3 * Fintype.card K ^ 3))]))
-      |>.trans (mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (beta_pos _).le)
-    rw [sub_add_cancel]
-    linarith [two_mul_le_C_mul_sqrt_sq_div (Fintype.card_pos (α := K)) j]
-  exact h1.trans ((sum_le_sum fun i _ ↦ h2 i).trans_eq (by simp [mul_assoc]))
+  refine (sum_filter_floor_eq_le_sum hW j).trans <|
+    (sum_le_sum (g := fun _ ↦ beta (Fintype.card K) * exp (-(2 * j))) ?_).trans_eq
+      (by simp [mul_assoc])
+  intro i _
+  refine (H _ i (by linarith [(by positivity : (0 : ℝ) ≤ j ^ 2 / (3 * Fintype.card K ^ 3))]))
+    |>.trans (mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (beta_pos _).le)
+  rw [sub_add_cancel]
+  linarith [two_mul_le_C_mul_sqrt_sq_div (Fintype.card_pos (α := K)) j]
 
 /-- The elements of `E` with `⌊∑ i, √(3 * r * D i p + 3 * r)⌋ = j` contribute at most
 `3 * r * β * 2 ^ (-j)` to `𝔼[exp (⌊∑ i, √(Z_i + 3 * r)⌋ + 1) 𝟙_E]` if the conclusion of
@@ -187,7 +198,7 @@ lemma sum_filter_floor_eq_mul_exp_le [Nonempty K] (hW : ∀ p ∈ P, 0 ≤ W p)
       W p * exp (⌊sqrtSum D p⌋₊ + 1) =
         exp (j + 1) * ∑ p ∈ P with (∀ i, -1 ≤ D i p) ∧ ⌊sqrtSum D p⌋₊ = j, W p := by
     rw [mul_sum]
-    refine sum_congr rfl ?_
+    apply sum_congr rfl
     intro p hp
     obtain ⟨-, -, hj⟩ := mem_filter.1 hp
     rw [hj, mul_comm]
@@ -204,9 +215,10 @@ lemma sum_filter_mul_exp_sqrtSum_le [Nonempty K] (hW : ∀ p ∈ P, 0 ≤ W p)
     ∑ p ∈ P with ∀ i, -1 ≤ D i p, W p * exp (sqrtSum D p) ≤
       6 * Fintype.card K * beta (Fintype.card K) := by
   have h : ∑ p ∈ P with ∀ i, -1 ≤ D i p, W p * exp (sqrtSum D p) ≤
-      ∑ p ∈ P with ∀ i, -1 ≤ D i p, W p * exp (⌊sqrtSum D p⌋₊ + 1) :=
-    sum_le_sum fun p hp ↦ mul_le_mul_of_nonneg_left
-      (exp_le_exp.2 (Nat.lt_floor_add_one _).le) (hW p (mem_of_mem_filter p hp))
+      ∑ p ∈ P with ∀ i, -1 ≤ D i p, W p * exp (⌊sqrtSum D p⌋₊ + 1) := by
+    gcongr with p hp
+    · exact hW p (mem_of_mem_filter p hp)
+    · exact (Nat.lt_floor_add_one _).le
   rw [← sum_fiberwise_of_maps_to (g := fun p ↦ ⌊sqrtSum D p⌋₊)
     (t := (P.filter fun p ↦ ∀ i, -1 ≤ D i p).image fun p ↦ ⌊sqrtSum D p⌋₊)
     (fun p hp ↦ mem_image_of_mem _ hp) fun p ↦ W p * exp (⌊sqrtSum D p⌋₊ + 1)] at h

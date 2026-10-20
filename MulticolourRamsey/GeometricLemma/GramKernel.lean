@@ -91,19 +91,11 @@ lemma pow (hk : IsGram k) (n : ℕ) : IsGram fun x y ↦ k x y ^ n := by
 
 lemma sum {β : Type*} {t : Finset β} {k : β → α → α → ℝ} (hk : ∀ b ∈ t, IsGram (k b)) :
     IsGram fun x y ↦ ∑ b ∈ t, k b x y := by
-  induction t using Finset.cons_induction with
-  | empty => simpa using const (α := α) le_rfl
-  | cons b t hb ih =>
-    simp only [sum_cons]
-    exact (hk b (mem_cons_self b t)).add (ih fun c hc ↦ hk c (mem_cons_of_mem hc))
+  simpa [sum_fn] using sum_induction k IsGram (fun _ _ ↦ add) (const le_rfl) hk
 
 lemma prod {β : Type*} {t : Finset β} {k : β → α → α → ℝ} (hk : ∀ b ∈ t, IsGram (k b)) :
     IsGram fun x y ↦ ∏ b ∈ t, k b x y := by
-  induction t using Finset.cons_induction with
-  | empty => simpa using const (α := α) zero_le_one
-  | cons b t hb ih =>
-    simp only [prod_cons]
-    exact (hk b (mem_cons_self b t)).mul (ih fun c hc ↦ hk c (mem_cons_of_mem hc))
+  simpa [prod_fn] using prod_induction k IsGram (fun _ _ ↦ mul) (const zero_le_one) hk
 
 lemma dotProduct {ι : Type*} [Fintype ι] (σ : α → ι → ℝ) : IsGram fun x y ↦ σ x ⬝ᵥ σ y :=
   ⟨Fin (Fintype.card ι), inferInstance, fun x a ↦ σ x ((Fintype.equivFin ι).symm a),

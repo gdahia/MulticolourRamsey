@@ -97,8 +97,9 @@ lemma one_le_prod_two_add_coshSqrt (z : K → ℝ) : 1 ≤ ∏ i, (2 + coshSqrt 
 lemma prod_two_add_coshSqrt_le (z : K → ℝ) {a : ℝ} (ha : 0 ≤ a) :
     ∏ i, (2 + coshSqrt (z i)) ≤ 3 ^ Fintype.card K * exp (∑ i, √(z i + a)) := by
   rw [exp_sum, Fintype.card, ← prod_const, ← prod_mul_distrib]
-  exact prod_le_prod₀ (fun _ _ ↦ zero_le_one.trans (one_le_two_add_coshSqrt _))
-    fun _ _ ↦ two_add_coshSqrt_le _ ha
+  apply prod_le_prod₀ <;> intro i _
+  · linarith [one_le_two_add_coshSqrt (z i)]
+  · exact two_add_coshSqrt_le _ ha
 
 lemma div_two_add_coshSqrt_le_one (x : ℝ) : x / (2 + coshSqrt x) ≤ 1 :=
   div_le_one_of_le₀ (le_two_add_coshSqrt x) (zero_le_one.trans (one_le_two_add_coshSqrt x))

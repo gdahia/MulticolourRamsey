@@ -2,13 +2,13 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "SimpleGraph.ramsey_fin_exists",
-    "MulticolourRamsey.exists_le_sum_dotProduct_ge",
-    "MulticolourRamsey.exists_minColDensity_add_mul_le",
-    "MulticolourRamsey.exists_monochromatic_book_card_eq",
-    "MulticolourRamsey.ramseyNumber_le_exp_mul_pow_of_le",
-    "MulticolourRamsey.exists_eventually_ramseyNumber_le_exp_mul_pow",
-    "MulticolourRamsey.exists_eventually_diagonalRamsey_le_exp_mul_pow"
+    "SimpleGraph.exists_eventually_ramseyNumber_le_exp_mul_pow'",
+    "SimpleGraph.ramseyNumber_le_exp_mul_pow'",
+    "SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'",
+    "SimpleGraph.exists_isClique_le_card_of_ramseyNumber_le'",
+    "MulticolourRamsey.exists_isMonoBook_card_eq'",
+    "MulticolourRamsey.exists_minColDensity_boost'",
+    "MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

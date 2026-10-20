@@ -5,12 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import MulticolourRamsey.Prereq.Ramsey
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.NormNum.Abs
-import Mathlib.Tactic.NormNum.DivMod
-import Mathlib.Tactic.NormNum.OfScientific
-import Mathlib.Tactic.NormNum.Pow
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import MulticolourRamsey.ColNeighbors
 
 /-!
 # Monochromatic books
@@ -25,60 +21,61 @@ pairs not contained in `B`. A labelling contains a monochromatic copy of it when
 
 ## Main statements
 
-* `SimpleGraph.TopEdgeLabeling.IsMonoBook.monochromaticOf_union`: a monochromatic clique of
-  colour `i` in the pages `B` of a book of colour `i`, together with `A`, is a monochromatic
-  clique.
-* `SimpleGraph.TopEdgeLabeling.exists_monochromaticOf_subset_of_ramseyNumber_le`: a set of at
-  least `ramseyNumber n` vertices contains a monochromatic clique of some colour `c` with `n c`
-  vertices.
+* `SimpleGraph.TopEdgeLabeling.IsMonoBook.isClique_union`: a clique of colour `i` in the pages
+  `B` of a book of colour `i`, together with `A`, is a clique of colour `i`.
 -/
 
 @[expose] public section
 
 open Finset
 
-namespace SimpleGraph
+namespace SimpleGraph.TopEdgeLabeling
 
 variable {V K : Type*}
 
-namespace TopEdgeLabeling
-
-open EdgeLabeling
-
 /-- The pair `(A, B)` is a monochromatic book of colour `i` in the labelling `χ`: the sets `A`
-and `B` are disjoint, and the edges inside `A` and between `A` and `B` have colour `i`. -/
+and `B` are disjoint, `A` is a clique of colour `i`, and every vertex of `A` is joined in colour
+`i` to every vertex of `B`. -/
 def IsMonoBook (χ : TopEdgeLabeling V K) (i : K) (A B : Finset V) : Prop :=
-  Disjoint A B ∧ χ.MonochromaticOf A i ∧ χ.MonochromaticBetween A B i
+  Disjoint A B ∧ (χ.labelGraph i).IsClique (A : Set V) ∧
+    ∀ x ∈ A, ∀ y ∈ B, (χ.labelGraph i).Adj x y
 
 variable {χ : TopEdgeLabeling V K} {i : K} {A B M : Finset V}
 
 lemma IsMonoBook.mono_right (h : χ.IsMonoBook i A B) (hM : M ⊆ B) : χ.IsMonoBook i A M := by
   obtain ⟨hAB, hA, hAB'⟩ := h
-  exact ⟨hAB.mono_right hM, hA, hAB'.subset_right (coe_subset.2 hM)⟩
+  refine ⟨hAB.mono_right hM, hA, ?_⟩
+  intro x hx y hy
+  exact hAB' x hx y (hM hy)
 
-/-- A monochromatic clique of colour `i` in the pages `B` of a book `(A, B)` of colour `i`,
-together with `A`, is a monochromatic clique of colour `i`. -/
-lemma IsMonoBook.monochromaticOf_union [DecidableEq V] (h : χ.IsMonoBook i A B) (hM : M ⊆ B)
-    (hMi : χ.MonochromaticOf M i) : χ.MonochromaticOf ↑(A ∪ M) i := by
+/-- A clique of colour `i` in the pages `B` of a book `(A, B)` of colour `i`, together with `A`,
+is a clique of colour `i`. -/
+lemma IsMonoBook.isClique_union [DecidableEq V] (h : χ.IsMonoBook i A B) (hM : M ⊆ B)
+    (hMi : (χ.labelGraph i).IsClique (M : Set V)) :
+    (χ.labelGraph i).IsClique (↑(A ∪ M) : Set V) := by
   obtain ⟨-, hA, hAB⟩ := h
-  rw [coe_union, EdgeLabeling.monochromaticOf_union]
-  exact ⟨hA, hMi, hAB.subset_right (coe_subset.2 hM)⟩
+  rw [coe_union, IsClique, Set.pairwise_union]
+  refine ⟨hA, hMi, ?_⟩
+  intro x hx y hy _
+  exact ⟨hAB x hx y (hM hy), (hAB x hx y (hM hy)).symm⟩
 
 lemma IsMonoBook.card_union [DecidableEq V] (h : χ.IsMonoBook i A B) (hM : M ⊆ B) :
     #(A ∪ M) = #A + #M := by
   obtain ⟨hAB, -⟩ := h
   exact card_union_of_disjoint (hAB.mono_right hM)
 
-/-- A set of at least `ramseyNumber n` vertices contains, for some colour `c`, a monochromatic
-clique of colour `c` with `n c` vertices. -/
-lemma exists_monochromaticOf_subset_of_ramseyNumber_le [Fintype K] [DecidableEq K]
-    (χ : TopEdgeLabeling V K) {n : K → ℕ} {W : Finset V} (h : ramseyNumber n ≤ #W) :
-    ∃ (M : Finset V) (c : K), M ⊆ W ∧ χ.MonochromaticOf M c ∧ n c ≤ #M := by
-  obtain ⟨M, c, hM, hc⟩ :=
-    (ramseyNumber_spec (V := W) (by simpa using h)) (χ.pullback (Function.Embedding.subtype _))
-  exact ⟨M.map (Function.Embedding.subtype _), c, map_subtype_subset M, MonochromaticOf.map hM,
-    by simpa using hc⟩
+/-- A vertex `x` joined in colour `i` to every vertex of a monochromatic book `(A, B)` of colour
+`i` can be added to `A`. -/
+lemma IsMonoBook.insert [Fintype V] [DecidableEq V] [DecidableEq K] {x : V}
+    (h : χ.IsMonoBook i A B) (hA : A ⊆ colNeighbors χ i x) (hB : B ⊆ colNeighbors χ i x) :
+    χ.IsMonoBook i (insert x A) B := by
+  obtain ⟨hAB, hA', hAB'⟩ := h
+  refine ⟨disjoint_insert_left.2 ⟨fun hx ↦ notMem_colNeighbors_self (hB hx), hAB⟩, ?_, ?_⟩
+  · rw [coe_insert, isClique_insert]
+    refine ⟨hA', ?_⟩
+    intro y hy _
+    exact mem_colNeighbors_iff_adj.1 (hA hy)
+  · simp only [mem_insert, forall_eq_or_imp]
+    exact ⟨fun y hy ↦ mem_colNeighbors_iff_adj.1 (hB hy), hAB'⟩
 
-end TopEdgeLabeling
-
-end SimpleGraph
+end SimpleGraph.TopEdgeLabeling

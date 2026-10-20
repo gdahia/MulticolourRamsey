@@ -6,9 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MulticolourRamsey.ColourDensity
 public import MulticolourRamsey.GeometricLemma.Constants
-public import MulticolourRamsey.Prereq.Ramsey
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Positivity.Finset
@@ -18,9 +18,10 @@ import MulticolourRamsey.BookAlgorithm.BoostBounds
 # States of the multicolour book algorithm
 
 The multicolour book algorithm starts from sets `X₀` and `Y₀ i`, one for each colour `i`, and
-parameters `t`, `λ₀` and `δ`. It keeps a set `X`, sets `Y i` and monochromatic cliques `T i` of
-colour `i`. A colour step adds a vertex to some `T j`, and a density-boost step of colour `ℓ`
-with value `λ > λ₀` increases `p_ℓ(X, Y ℓ)`.
+parameters `t`, `λ₀` and `δ`. It keeps a set `X`, sets `Y i` and cliques `T i` of colour `i`,
+each vertex of `T i` joined in colour `i` to every vertex of `X` and of `Y i`. A colour step adds
+a vertex to some `T j`, and a density-boost step of colour `ℓ` with value `λ > λ₀` increases
+`p_ℓ(X, Y ℓ)`.
 
 A state records these sets, the values `λ` of the density-boost steps of each colour, and the
 bounds that the paper proves by induction on the number of steps: Lemma 4.1 for `p_i(X, Y i)`,
@@ -87,13 +88,13 @@ structure BookState (χ : TopEdgeLabeling V K) (X₀ : Finset V) (Y₀ : K → F
   X : Finset V
   /-- The pages of the book of each colour. -/
   Y : K → Finset V
-  /-- The monochromatic clique of the book of each colour. -/
+  /-- The set `T i` of the book of each colour `i`, a clique of colour `i`. -/
   T : K → Finset V
   /-- The values `λ` of the density-boost steps of each colour. -/
   boosts : K → List ℝ
-  monochromaticOf : ∀ i, χ.MonochromaticOf (T i) i
-  monochromaticBetween_Y : ∀ i, χ.MonochromaticBetween (T i) (Y i) i
-  monochromaticBetween_X : ∀ i, χ.MonochromaticBetween (T i) X i
+  isClique : ∀ i, (χ.labelGraph i).IsClique (T i : Set V)
+  adj_Y : ∀ i, ∀ x ∈ T i, ∀ y ∈ Y i, (χ.labelGraph i).Adj x y
+  adj_X : ∀ i, ∀ x ∈ T i, ∀ y ∈ X, (χ.labelGraph i).Adj x y
   disjoint_Y : ∀ i, Disjoint (T i) (Y i)
   disjoint_X : ∀ i, Disjoint (T i) X
   card_T_le : ∀ i, #(T i) ≤ t
@@ -121,9 +122,9 @@ def init (hp : ∀ i, p ≤ χ.minColDensity i X₀ (Y₀ i)) : BookState χ X�
   Y := Y₀
   T _ := ∅
   boosts _ := []
-  monochromaticOf := by simp
-  monochromaticBetween_Y := by simp
-  monochromaticBetween_X := by simp
+  isClique := by simp
+  adj_Y := by simp
+  adj_X := by simp
   disjoint_Y := by simp
   disjoint_X := by simp
   card_T_le := by simp

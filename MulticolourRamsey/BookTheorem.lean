@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import MulticolourRamsey.ColourDensity
 public import MulticolourRamsey.MonoBook
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Positivity.Finset
@@ -62,7 +61,7 @@ theorem exists_isMonoBook_card_eq [Nonempty K] (χ : TopEdgeLabeling V K) (X : F
   · grind [s.steps_le hK hp hp1 hμ ht]
   · obtain ⟨B, hB, hBcard⟩ :=
       exists_subset_card_eq (s.le_card_Y_of_le hK hp hp1 hμ ht (hYcard i))
-    exact ⟨i, s.T i, B, ⟨(s.disjoint_Y i).mono_right hB, s.monochromaticOf i,
-      (s.monochromaticBetween_Y i).subset_right (coe_subset.2 hB)⟩, hi, hBcard⟩
+    exact ⟨i, s.T i, B, ⟨(s.disjoint_Y i).mono_right hB, s.isClique i,
+      fun a ha b hb ↦ s.adj_Y i a ha b (hB hb)⟩, hi, hBcard⟩
 
 end MulticolourRamsey

@@ -11,6 +11,7 @@ public import MulticolourRamsey.BookAlgorithm.State
 public import MulticolourRamsey.BookAlgorithm.Step
 public import MulticolourRamsey.BookAlgorithm.Termination
 public import MulticolourRamsey.BookTheorem
+public import MulticolourRamsey.ColNeighbors
 public import MulticolourRamsey.ColourDensity
 public import MulticolourRamsey.ErdosSzekeres
 public import MulticolourRamsey.GeometricLemma
@@ -20,8 +21,8 @@ public import MulticolourRamsey.GeometricLemma.SpecialFunction
 public import MulticolourRamsey.GeometricLemma.TailEstimate
 public import MulticolourRamsey.KeyLemma
 public import MulticolourRamsey.MonoBook
-public import MulticolourRamsey.Prereq.Ramsey
 public import MulticolourRamsey.RamseyBounds
+public import MulticolourRamsey.RamseyNumber
 public import MulticolourRamsey.UpperBound
 public import MulticolourRamsey.UpperBound.Numerics
 
@@ -44,8 +45,5 @@ numbers, from Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabud
 * `MulticolourRamsey.exists_minColDensity_boost`: Lemma 2.2, the key lemma.
 * `MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge`: Lemma 3.1, the geometric lemma.
 * `MulticolourRamsey.exists_isMonoBook_colNeighbors_ge`: Lemma 5.2.
-
-The Ramsey numbers `SimpleGraph.ramseyNumber` are those of Bhavik Mehta's formalization of the
-theorem of Campos, Griffiths, Morris and Sahasrabudhe, ported in
-`MulticolourRamsey.Prereq.Ramsey` on top of Mathlib's `SimpleGraph.EdgeLabeling`.
+* `SimpleGraph.exists_isClique_le_card_of_ramseyNumber_le`: Ramsey's theorem.
 -/

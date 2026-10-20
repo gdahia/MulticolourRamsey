@@ -4,19 +4,20 @@ version: "v0.4"
 project:
   name: "Upper bounds for multicolour Ramsey numbers"
   description: >-
-    Formalization of the paper Upper bounds for multicolour Ramsey numbers, by Balister,
+    Lean 4 formalization of the paper Upper bounds for multicolour Ramsey numbers, by Balister,
     Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabudhe and Tiba. For r >= 2 colours,
     delta = 2^(-160) r^(-12) and k >= 2^200 r^20, the r-colour Ramsey number satisfies
-    R_r(k) <= exp(-delta k) r^(r k). The book theorem, the key lemma and the geometric lemma
-    of the paper are proved as stated there, the book theorem with the additional hypothesis
-    that the sets Y_i are nonempty.
+    R_r(k) <= exp(-delta k) r^(r k), so for each r >= 2 there is delta > 0 with this bound for
+    all large k; the case r = 2 is the exponential improvement for diagonal Ramsey numbers of
+    Campos, Griffiths, Morris and Sahasrabudhe. The book theorem, the key lemma and the
+    geometric lemma of the paper are proved as well, the book theorem with the additional
+    hypothesis that the sets Y_i are nonempty. The Ramsey number is defined as an infimum, and
+    Ramsey's theorem for it is proved.
   authors:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
   license: "Apache-2.0"
   responsible_maintainers:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
 
 classification:
   arxiv: ["math.CO"]
@@ -38,12 +39,10 @@ sources:
     location: "https://arxiv.org/abs/2410.17197v2"
     relationship: "formalizes"
     note: >-
-      The version used is version 2 of the arXiv preprint. The statements are numbered as in
-      that version, where theorems and lemmas share one counter in each section; the numbers
-      were not compared with those of a published version. All the theorems and lemmas of the
-      paper are formalized, with the differences recorded in fidelity.divergences. The Lean
-      proofs follow the proofs of the paper except where the section Proof and files of
-      README.md says otherwise.
+      Version 2 of the arXiv preprint. The statements are numbered as in that version, where
+      theorems and lemmas share one counter in each section; the numbers were not compared
+      with those of a published version. All the theorems and lemmas of the paper are
+      formalized, with the differences recorded in fidelity.divergences.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "An exponential improvement for diagonal Ramsey"
@@ -59,30 +58,28 @@ sources:
     note: >-
       The case of two colours of Theorem 1.1 is the main theorem of this paper. Its proof is
       not used here.
+    license: "unknown"
+    author_endorsement: "not-contacted"
 
 related_formalizations:
-  - id: "https://github.com/b-mehta/ExponentialRamsey"
-    relationship: "adapts"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
     note: >-
-      Bhavik Mehta's formalization of the theorem of Campos, Griffiths, Morris and
-      Sahasrabudhe. The module MulticolourRamsey.Prereq.Ramsey is a port of its file
-      ExponentialRamsey/Prereq/Ramsey.lean at commit 05843d5, for the definitions of
-      monochromatic sets and of the Ramsey numbers and for the recursion of Erdős and
-      Szekeres. Mathlib now contains the edge labellings of that file, so the port states the
-      remaining declarations for Mathlib's SimpleGraph.EdgeLabeling. It omits the results for
-      two and three colours other than the definition of diagonalRamsey. The definition
-      colNeighbors is from ExponentialRamsey/Basic.lean. The repository is not a Lake
-      dependency because it does not build with the Mathlib version used here.
+      The statements use the edge labellings SimpleGraph.TopEdgeLabeling of Mathlib, the graph
+      labelGraph of the edges of one colour, its cliques and neighbourhoods, the dot product,
+      the exponential and the square root. The proofs use Mathlib's finite sums and products,
+      multinomial coefficients, power series of the hyperbolic cosine and real analysis.
+      Mathlib has no Ramsey numbers and none of the results of the paper.
 
 status:
   scope: >-
     The whole paper: Theorem 1.1, Theorem 2.1 (the book theorem), Lemma 2.2 (the key lemma),
     Lemmas 3.1 to 3.3 (the geometric lemma), the multicolour book algorithm and Lemmas 4.1 to
     4.6, Theorem 5.1 with the constants of the paper, Lemmas 5.2 and 5.3, and Lemma A.1.
-    Lemma 3.2 is replaced by the closure of Gram kernels under products, Lemmas 4.1, 4.4 and
-    4.5 are invariants of the states of the algorithm, and Lemma 5.3 is not a separate
-    statement. Remark 3.4 and the lower bounds for Ramsey numbers discussed in the
-    introduction are not formalized. The sorry counts refer to the library and Solution.lean;
+    Remark 3.4 and the lower bounds for Ramsey numbers discussed in the introduction are not
+    formalized. Ramsey's theorem for the Ramsey numbers defined here is stated in
+    Challenge.lean, since the Ramsey number is an infimum that would be 0 if no N had the
+    required property. The sorry counts refer to the library and Solution.lean;
     Challenge.lean has one placeholder for each of its seven statements.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -95,40 +92,42 @@ automation:
       framework: "Claude Code"
       tool_setup: >-
         Lean 4, Mathlib, shell, the arXiv source of the paper and a clone of
-        ExponentialRamsey. One session, with three parallel copies of the agent for the
-        geometric lemma, the book theorem and Section 5.
+        ExponentialRamsey. Parallel copies of the agent worked on separate modules.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        One instruction: to formalize the paper in the manner of the author's other recent
-        formalization repositories, with the definitions of Ramsey numbers of
-        ExponentialRamsey.
+        One instruction to formalize the paper in the manner of the author's other recent
+        formalization repositories, with the definitions of Ramsey numbers of Bhavik Mehta's
+        ExponentialRamsey. Later, one instruction to make the repository follow the author's
+        standards for Palomar submissions.
   spend_usd: "not tracked"
   notes: >-
-    An AI agent, Claude Code, directed by Gabriel Dahia, wrote the whole repository on
-    11 October 2026: the port of the definitions of ExponentialRamsey, the statements, the
-    proofs, Challenge.lean, Solution.lean, the README and this file. The agent chose the
-    statements of the library and of Challenge.lean after reading the arXiv source of the
-    paper, and the changes to the proofs described in README.md. Every proof is
-    checked by Lean. No person has yet compared the statements with the paper.
+    An AI agent, Claude Code, directed by Gabriel Dahia, wrote the repository: the
+    statements, the proofs, Challenge.lean, Solution.lean, the README and this file. It first
+    ported the definitions of monochromatic sets and Ramsey numbers of ExponentialRamsey to
+    Mathlib's edge labellings. The agent chose the statements of the library and of
+    Challenge.lean after reading the arXiv source of the paper. Later, agents restated the
+    Ramsey numbers and monochromatic books with the cliques of Mathlib, rewrote the proof of
+    Ramsey's theorem and of the recursion of Erdős and Szekeres, stated the main results with
+    the constants beta, C and delta of the paper, and rewrote the proofs and docstrings of the
+    library to follow Mathlib style. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
     Ramsey numbers. The colours are the elements of a finite type K with r elements. The
-    Ramsey number of n : K -> N is ramseyNumber n of ExponentialRamsey, the least N such that
-    every labelling of the edges of the complete graph on Fin N has, for some colour c, a set
-    of n c vertices whose edges all have colour c. R_r(k) is ramseyNumber of the constant
-    function k on Fin r. Theorem 5.1 has the constant delta and the threshold for k of the
-    paper.
+    Ramsey number of n : K -> N is the least N such that every labelling of the edges of the
+    complete graph on Fin N has, for some colour c, a clique of colour c with n c vertices.
+    R_r(k) is the Ramsey number of the constant function k on Fin r. Theorem 5.1 is stated for
+    every finite type of colours.
 
     Theorem 2.1. The Lean statement assumes that the sets Y_i are nonempty. The paper does
     not, and its statement fails if the Y_i are empty and p is large, because the hypothesis
-    on the neighbourhoods is then vacuous and the lower bound for |X| is small. The proof of
-    the paper takes p <= 1, which follows from the Lean hypotheses. A monochromatic (t, m)-book
-    is given as a colour i and disjoint sets A and B with |A| = t and |B| = m such that the
-    edges inside A and between A and B have colour i.
+    on the neighbourhoods is then vacuous and the lower bound for |X| is small. A
+    monochromatic (t, m)-book is a colour i and disjoint sets A and B with |A| = t and
+    |B| = m such that A is a clique of colour i and every vertex of A is joined in colour i to
+    every vertex of B.
 
     Lemma 2.2. The Lean statement allows the sets Y_i to be empty. The density p_i(X, Y) is
     defined as 1 if X is empty, and it is 0 if X is nonempty and Y is empty.
@@ -143,98 +142,75 @@ fidelity:
     Gram kernels are closed under sums and products, and the expectation of a Gram kernel at
     (U, U') is nonnegative.
 
-    Lemma 3.3. The first bound is proved for every x, with the square root of a negative
+    Lemma 3.3. The first bound is stated for every x, with the square root of a negative
     number equal to 0.
 
     Lemmas 4.1, 4.4 and 4.5. They are not separate statements: their bounds, with p in place
     of the minimum p_0 of the initial densities, are fields of the structure BookState of the
     states of the algorithm.
 
-    Lemmas 4.3 and 4.6. They are proved for delta <= 1/5, and Lemma 4.6 for
+    Lemmas 4.3 and 4.6. They are stated for delta <= 1/5, and Lemma 4.6 for
     t >= 5 lambda_0 / delta and for the sum of sqrt(lambda + 1), where the paper has
-    delta <= 1/4, t >= lambda_0 / delta and the sum of sqrt(lambda). These hypotheses hold
-    in the proof of the theorem, where delta = p / mu^2.
+    delta <= 1/4, t >= lambda_0 / delta and the sum of sqrt(lambda).
 
-    Lemma 5.2. It is proved for a finite set U of vertices in place of the vertex set of K_n,
+    Lemma 5.2. It is stated for a finite set U of vertices in place of the vertex set of K_n,
     and for epsilon >= 0.
 
-    Lemma 5.3. It is not a separate statement; the case of many Erdős–Szekeres steps uses the
-    bound ramseyNumber n <= r^(sum of n), which is proved for r >= 2.
+    Lemma 5.3. It is not a separate statement; the bound ramseyNumber n <= r^(sum of n), for
+    r >= 2, takes its place.
 
-    Lemma A.1. It is proved for t <= k with the exponent (r - 1) t (t - 1) / (2 r k); the form
+    Lemma A.1. It is stated for t <= k with the exponent (r - 1) t (t - 1) / (2 r k); the form
     with t^2 / (6 k), for r >= 2 and 3 <= t <= k, is ramseyNumber_update_const_le.
 
 review:
-  status: "not reviewed"
+  status: "unchecked"
   reviewers: []
-  notes: >-
-    No independent mathematical or formalization review. lake comparator, run on macOS on
-    11 October 2026 with its sandbox disabled, accepts the solution with Lean's kernel,
-    nanoda and con-ron. scripts/verify-comparator.sh, which runs it in the sandbox and needs
-    Linux, has not been run.
+  notes: "Unreviewed"
 
 alignment:
   namespace: "MulticolourRamsey"
   statements:
     - source: "Theorem 1.1"
-      lean: "MulticolourRamsey.exists_eventually_ramseyNumber_le_exp_mul_pow"
+      lean: "SimpleGraph.exists_eventually_ramseyNumber_le_exp_mul_pow'"
       module: "Challenge"
       status: "proved"
       note: "For the colours Fin r."
     - source: "Theorem 5.1"
-      lean: "MulticolourRamsey.ramseyNumber_le_exp_mul_pow_of_le"
+      lean: "SimpleGraph.ramseyNumber_le_exp_mul_pow'"
       module: "Challenge"
       status: "proved"
-      note: "For the colours Fin r, with the constants of the paper."
+      note: >-
+        For every finite type of colours with r >= 2 elements, with the constant
+        UpperBound.delta r = 2^(-160) r^(-12) and the threshold of the paper.
     - source: "Theorem 1.1 for two colours"
-      lean: "MulticolourRamsey.exists_eventually_diagonalRamsey_le_exp_mul_pow"
+      lean: "SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'"
       module: "Challenge"
       status: "proved"
       note: >-
         For diagonalRamsey k, the Ramsey number of ![k, k]. This is the theorem of Campos,
         Griffiths, Morris and Sahasrabudhe.
+    - source: "Ramsey's theorem"
+      lean: "SimpleGraph.exists_isClique_le_card_of_ramseyNumber_le'"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Not a result of the paper. Every labelling of the complete graph on at least
+        ramseyNumber n vertices has, for some colour c, a clique of colour c with n c vertices.
     - source: "Theorem 2.1"
-      lean: "MulticolourRamsey.exists_monochromatic_book_card_eq"
+      lean: "MulticolourRamsey.exists_isMonoBook_card_eq'"
       module: "Challenge"
       status: "proved"
       note: "With the hypothesis that the sets Y_i are nonempty."
     - source: "Lemma 2.2"
-      lean: "MulticolourRamsey.exists_minColDensity_add_mul_le"
+      lean: "MulticolourRamsey.exists_minColDensity_boost'"
       module: "Challenge"
       status: "proved"
-      note: "The sets Y_i may be empty."
+      note: "With the constants beta and C. The sets Y_i may be empty."
     - source: "Lemma 3.1"
-      lean: "MulticolourRamsey.exists_le_sum_dotProduct_ge"
+      lean: "MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge'"
       module: "Challenge"
       status: "proved"
-      note: "For a distribution given by weights on a finite set."
-    - source: "Ramsey's theorem"
-      lean: "SimpleGraph.ramsey_fin_exists"
-      module: "Challenge"
-      status: "proved"
-      note: >-
-        Not a result of the paper. The definition of ramseyNumber uses it. The proof is that
-        of ExponentialRamsey.
-    - source: "Theorem 5.1, library form"
-      lean: "SimpleGraph.ramseyNumber_le_exp_mul_pow"
-      module: "MulticolourRamsey.UpperBound"
-      status: "proved"
-      note: "For an arbitrary finite type of colours."
-    - source: "Theorem 2.1, library form"
-      lean: "MulticolourRamsey.exists_isMonoBook_card_eq"
-      module: "MulticolourRamsey.BookTheorem"
-      status: "proved"
-      note: "With the definition IsMonoBook."
-    - source: "Lemma 2.2, library form"
-      lean: "MulticolourRamsey.exists_minColDensity_boost"
-      module: "MulticolourRamsey.KeyLemma"
-      status: "proved"
-      note: "With the definitions beta and C."
-    - source: "Lemma 3.1, library form"
-      lean: "MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge"
-      module: "MulticolourRamsey.GeometricLemma"
-      status: "proved"
-      note: "With the definitions beta and C."
+      note: "With the constants beta and C, for a distribution given by weights on a finite set."
     - source: "Lemma 3.2"
       lean: "MulticolourRamsey.IsGram.sum_mul_mul_nonneg"
       module: "MulticolourRamsey.GeometricLemma.GramKernel"
@@ -293,4 +269,5 @@ alignment:
       note: "For t <= k, with the exponent (r - 1) t (t - 1) / (2 r k)."
 
 acknowledgements: >-
-  Lean 4 and Mathlib; Bhavik Mehta's ExponentialRamsey; the Palomar registry template.
+  Lean 4 and Mathlib; Bhavik Mehta's ExponentialRamsey, whose definitions of Ramsey numbers
+  this formalization follows; the Palomar registry template.

@@ -56,34 +56,13 @@ lemma quarter_le_one_sub_inv_pow {t s : ℕ} (ht : 2 ≤ t) (hs : s ≤ t) :
   rw [← hsq]
   exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hb 2)
 
-lemma one_le_list_prod {F : List ℝ} (hF : ∀ x ∈ F, 1 ≤ x) : 1 ≤ F.prod := by
-  induction F with
-  | nil => simp
-  | cons a F ih =>
-    rw [List.prod_cons]
-    exact one_le_mul_of_one_le_of_one_le (hF a List.mem_cons_self)
-      (ih fun x hx ↦ hF x (List.mem_cons_of_mem a hx))
-
+/-- An element of a list of real numbers that are at least `1` is at most their product. -/
 lemma le_list_prod_of_mem {F : List ℝ} (hF : ∀ x ∈ F, 1 ≤ x) {x : ℝ} (hx : x ∈ F) :
     x ≤ F.prod := by
-  induction F with
-  | nil => simp at hx
-  | cons a F ih =>
-    have ha := hF a List.mem_cons_self
-    have hF' : ∀ y ∈ F, 1 ≤ y := fun y hy ↦ hF y (List.mem_cons_of_mem a hy)
-    rw [List.prod_cons]
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact le_mul_of_one_le_right (by linarith) (one_le_list_prod hF')
-    · exact (ih hF' hx).trans (le_mul_of_one_le_left (by linarith [one_le_list_prod hF']) ha)
-
-lemma sum_map_log_eq_log_prod {F : List ℝ} (hF : ∀ x ∈ F, 1 ≤ x) :
-    (F.map log).sum = log F.prod := by
-  induction F with
-  | nil => simp
-  | cons a F ih =>
-    have hF' : ∀ y ∈ F, 1 ≤ y := fun y hy ↦ hF y (List.mem_cons_of_mem a hy)
-    rw [List.map_cons, List.sum_cons, List.prod_cons, ih hF',
-      log_mul (by linarith [hF a List.mem_cons_self]) (by linarith [one_le_list_prod hF'])]
+  rw [← List.prod_erase hx]
+  refine le_mul_of_one_le_right (by linarith [hF x hx]) (List.one_le_prod ?_)
+  intro y hy
+  exact hF y (List.mem_of_mem_erase hy)
 
 lemma half_le_log_one_add {x : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1) : x / 2 ≤ log (1 + x) := by
   refine le_trans ?_ (one_sub_inv_le_log_of_pos (by linarith))
@@ -106,15 +85,14 @@ lemma one_le_of_mem_map_one_add_div (ht : 0 < t) (hΛ : ∀ l ∈ Λ, 0 ≤ l) :
 /-- The product of the factors `1 + λ / t` is at least `1`. -/
 lemma one_le_prod_map_one_add_div (ht : 0 < t) (hΛ : ∀ l ∈ Λ, 0 ≤ l) :
     1 ≤ (Λ.map fun l ↦ 1 + l / t).prod :=
-  one_le_list_prod (one_le_of_mem_map_one_add_div ht hΛ)
+  List.one_le_prod (one_le_of_mem_map_one_add_div ht hΛ)
 
 /-- If `(δ / 4) * ∏ (1 + λ / t) ≤ 1 + δ` and `δ ≤ 1 / 5`, then every `λ` is at most
 `5 * t / δ`. -/
 lemma le_five_mul_div_of_mem (ht : 0 < t) (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) (hΛ : ∀ l ∈ Λ, 0 ≤ l)
     (hP : δ / 4 * (Λ.map fun l ↦ 1 + l / t).prod ≤ 1 + δ) (hl : l ∈ Λ) : l ≤ 5 * t / δ := by
-  have h := le_list_prod_of_mem (one_le_of_mem_map_one_add_div ht hΛ)
-    (List.mem_map_of_mem (f := fun l ↦ 1 + l / t) hl)
-  have h' := (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ δ / 4)).trans hP
+  have h := (mul_le_mul_of_nonneg_left (le_list_prod_of_mem (one_le_of_mem_map_one_add_div ht hΛ)
+    (List.mem_map_of_mem (f := fun l ↦ 1 + l / t) hl)) (by positivity : 0 ≤ δ / 4)).trans hP
   rw [le_div_iff₀ hδ, ← div_mul_cancel₀ l ht.ne']
   nlinarith [div_nonneg (hΛ l hl) ht.le]
 
@@ -123,8 +101,10 @@ at most `2 * log (1 / δ)`. -/
 lemma sum_map_log_one_add_div_le (ht : 0 < t) (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5)
     (hΛ : ∀ l ∈ Λ, 0 ≤ l) (hP : δ / 4 * (Λ.map fun l ↦ 1 + l / t).prod ≤ 1 + δ) :
     (Λ.map fun l ↦ log (1 + l / t)).sum ≤ 2 * log (1 / δ) := by
-  have h := sum_map_log_eq_log_prod (one_le_of_mem_map_one_add_div ht hΛ)
-  simp only [List.map_map, Function.comp_def] at h
+  have h : (Λ.map fun l ↦ log (1 + l / t)).sum = log (Λ.map fun l ↦ 1 + l / t).prod := by
+    rw [log_list_prod fun x hx ↦
+      (one_pos.trans_le (one_le_of_mem_map_one_add_div ht hΛ x hx)).ne', List.map_map]
+    rfl
   rw [h]
   refine (log_le_log (by linarith [one_le_prod_map_one_add_div ht hΛ])
     (?_ : _ ≤ (1 / δ) ^ 2)).trans_eq (by rw [log_pow, Nat.cast_ofNat])
@@ -179,9 +159,8 @@ lemma two_mul_sqrt_le_mul_log_of_lt (hlam : 1 ≤ lam0) (hδ : 0 < δ) (ht : 5 *
 
 lemma sqrt_add_one_le_mul_log (hlam : 1 ≤ lam0) (hδ : 0 < δ) (ht : 5 * lam0 / δ ≤ t)
     (hl : lam0 ≤ l) (hlt : l ≤ 5 * t / δ) : √(l + 1) ≤ 4 * t / √lam0 * log (1 + l / t) := by
-  have hl0 : 0 < l := by linarith
   have h : √(l + 1) ≤ 2 * √l :=
-    sqrt_le_iff.2 ⟨by positivity, by rw [mul_pow, sq_sqrt hl0.le]; linarith⟩
+    sqrt_le_iff.2 ⟨by positivity, by rw [mul_pow, sq_sqrt (by linarith)]; linarith⟩
   refine h.trans ?_
   rcases le_or_gt l t with hlt' | hlt'
   · exact two_mul_sqrt_le_mul_log_of_le hlam (lt_of_lt_of_le (by positivity) ht) hl hlt'
