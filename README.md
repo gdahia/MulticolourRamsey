@@ -15,17 +15,16 @@ different proof. The definitions of the Ramsey numbers follow Bhavik Mehta's
 The statements are numbered as in version 2 of the arXiv preprint, where theorems and lemmas
 share one counter in each section.
 
-A labelling of the edges of the complete graph on `V` with colours in a finite type `K` with
-$r$ elements is a `SimpleGraph.TopEdgeLabeling V K` of Mathlib, and a clique of colour $c$ is a
-clique of the graph `χ.labelGraph c` of the edges of colour $c$. For `n : K → ℕ`, the Ramsey
-number `SimpleGraph.ramseyNumber n` is the least $N$ such that every labelling of the complete
-graph on $N$ vertices has, for some colour $c$, a clique of colour $c$ with $n(c)$ vertices. So
-$R_r(k)$ is `ramseyNumber fun _ : Fin r ↦ k`, and `SimpleGraph.diagonalRamsey k` is
-`ramseyNumber ![k, k]`. The neighbourhood $N_i(x)$ of colour $i$ of a vertex $x$ is
-`SimpleGraph.colNeighbors χ i x`, and
-$p_i(X, Y) = \min \lbrace |N_i(x) \cap Y| / |Y| : x \in X \rbrace$ is `χ.minColDensity i X Y`,
-with $p_i(\emptyset, Y) = 1$. The constants $\beta = 3^{-4r}$ and $C = 4 r^{3/2}$ are
-`MulticolourRamsey.beta r` and `MulticolourRamsey.C r`.
+A labelling of the edges of the complete graph on `V` with colours in a finite type `K` with $r$
+elements is a `SimpleGraph.TopEdgeLabeling V K` of Mathlib, and a clique of colour $c$ is a clique
+of the graph `χ.labelGraph c` of the edges of colour $c$. For `n : K → ℕ`, the Ramsey number
+`SimpleGraph.ramseyNumber n` is the least $N$ such that every labelling of the complete graph on $N$
+vertices has, for some colour $c$, a clique of colour $c$ with $n(c)$ vertices. So $R_r(k)$ is
+`ramseyNumber fun _ : Fin r ↦ k`, and `SimpleGraph.diagonalRamsey k` is `ramseyNumber ![k, k]`. The
+neighbourhood $N_i(x)$ of colour $i$ of a vertex $x$ is `SimpleGraph.colNeighbors χ i x`, and
+$p_i(X, Y) = \min \lbrace \left\lvert N_i(x) \cap Y\right\rvert / \left\lvert Y\right\rvert : x \in X \rbrace$
+is `χ.minColDensity i X Y`, with $p_i(\emptyset, Y) = 1$. The constants $\beta = 3^{-4r}$ and
+$C = 4 r^{3/2}$ are `MulticolourRamsey.beta r` and `MulticolourRamsey.C r`.
 
 **Theorem 1.1** (`SimpleGraph.exists_eventually_ramseyNumber_le_exp_mul_pow`). For each
 $r \ge 2$ there is $\delta > 0$ such that, for all sufficiently large $k$,
@@ -42,29 +41,29 @@ $$R_r(k) \le e^{-\delta k} r^{rk}.$$
 (`SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow`). There is $\delta > 0$ such
 that $R(k, k) \le e^{-\delta k} 4^k$ for all sufficiently large $k$.
 
-**Theorem 2.1, the book theorem** (`MulticolourRamsey.exists_isMonoBook_card_eq`). Let
-$\chi$ be a labelling with $r \ge 1$ colours, let $X$ be a set of vertices and let $Y_i$ be a
-nonempty set of vertices for each colour $i$. Let $p > 0$, $\mu \ge 2^{10} r^3$ and
-$t \ge \mu^5 / p^2$. Suppose that every $x \in X$ has at least $p |Y_i|$ neighbours of colour
-$i$ in $Y_i$, for every $i$, and that
+**Theorem 2.1, the book theorem** (`MulticolourRamsey.exists_isMonoBook_card_eq`). Let $\chi$ be a
+labelling with $r \ge 1$ colours, let $X$ be a set of vertices and let $Y_i$ be a nonempty set of
+vertices for each colour $i$. Let $p > 0$, $\mu \ge 2^{10} r^3$ and $t \ge \mu^5 / p^2$. Suppose
+that every $x \in X$ has at least $p \left\lvert Y_i\right\rvert$ neighbours of colour $i$ in $Y_i$,
+for every $i$, and that
 
-$$|X| \ge \left(\frac{\mu^2}{p}\right)^{\mu r t}, \qquad
-|Y_i| \ge \left(\frac{e^{2^{13} r^3 / \mu^2}}{p}\right)^t m.$$
+$$\left\lvert X\right\rvert \ge \left(\frac{\mu^2}{p}\right)^{\mu r t}, \qquad
+\left\lvert Y_i\right\rvert \ge \left(\frac{e^{2^{13} r^3 / \mu^2}}{p}\right)^t m.$$
 
-Then there are a colour $i$ and disjoint sets $A$ and $B$ with $|A| = t$ and $|B| = m$ such
-that $A$ is a clique of colour $i$ and every vertex of $A$ is joined in colour $i$ to every
-vertex of $B$ (`χ.IsMonoBook i A B`).
+Then there are a colour $i$ and disjoint sets $A$ and $B$ with $\left\lvert A\right\rvert = t$ and
+$\left\lvert B\right\rvert = m$ such that $A$ is a clique of colour $i$ and every vertex of $A$ is
+joined in colour $i$ to every vertex of $B$ (`χ.IsMonoBook i A B`).
 
 **Lemma 2.2, the key lemma** (`MulticolourRamsey.exists_minColDensity_boost`). Let $X$ be a
 nonempty set of vertices, let $Y_i$ be a set of vertices for each colour $i$, and let
 $\alpha_i > 0$. There are $x \in X$, a colour $\ell$, sets $X' \subseteq X$ and
-$Y'_i \subseteq N_i(x) \cap Y_i$, and $\lambda \ge -1$ such that
+$Y'\_i \subseteq N_i(x) \cap Y_i$, and $\lambda \ge -1$ such that
 
-$$|X'| \ge \beta e^{-C \sqrt{\lambda + 1}} |X|, \qquad
-p_\ell(X', Y'_\ell) \ge p_\ell(X, Y_\ell) + \lambda \alpha_\ell,$$
+$$\left\lvert X'\right\rvert \ge \beta e^{-C \sqrt{\lambda + 1}} \left\lvert X\right\rvert, \qquad
+p_\ell(X', Y'\_\ell) \ge p_\ell(X, Y_\ell) + \lambda \alpha_\ell,$$
 
-and such that $|Y'_i| = p_i(X, Y_i) |Y_i|$ and $p_i(X', Y'_i) \ge p_i(X, Y_i) - \alpha_i$ for
-every $i$.
+and such that $\left\lvert Y'\_i\right\rvert = p_i(X, Y_i) \left\lvert Y_i\right\rvert$ and
+$p_i(X', Y'\_i) \ge p_i(X, Y_i) - \alpha_i$ for every $i$.
 
 **Lemma 3.1, the geometric lemma**
 (`MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge`). Let $w$ be the weights of a
@@ -98,7 +97,7 @@ other than `propext`, `Classical.choice` and `Quot.sound`.
 | `BookState` | The states of the multicolour book algorithm, with the bounds of Lemmas 4.1, 4.4 and 4.5 as fields |
 | `BookState.sub_le_minColDensity` | Lemma 4.2, $p_i(X, Y_i) \ge p - 3\delta/4$ |
 | `BookState.length_boosts_le`, `BookState.sum_sqrt_boosts_le` | Lemmas 4.3 and 4.6 for the parameters of the book theorem |
-| `BookState.exists_steps_eq_succ` | A state with $X$ nonempty and every $\|T_i\| < t$ has a successor |
+| `BookState.exists_steps_eq_succ` | A state with $X$ nonempty and every $\left\lvert T_i\right\rvert < t$ has a successor |
 | `exists_isMonoBook_colNeighbors_ge` | Lemma 5.2, the Erdős–Szekeres steps, for a finite set $U$ of vertices |
 | `ramseyNumber_le_sum_add_two_sub_card` | The recursion of Erdős and Szekeres |
 | `ramseyNumber_le_card_pow_sum`, `ramseyNumber_le_multinomial` | $R(n) \le r^{\sum_c n(c)}$ and $R(n) \le \binom{\sum_c n(c)}{n}$ for $r \ge 2$ |
