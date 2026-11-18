@@ -48,7 +48,7 @@ lemma quarter_le_one_sub_inv_pow {t s : ℕ} (ht : 2 ≤ t) (hs : s ≤ t) :
   refine le_trans ?_ (pow_le_pow_of_le_one h0 (by simp) hs)
   have hb := one_add_mul_self_le_rpow_one_add (s := -(1 / (t : ℝ)))
     (by linarith [sub_nonneg.1 h0]) (p := t / 2) (by linarith)
-  rw [mul_neg, mul_one_div, div_div_cancel_left' (by positivity), ← sub_eq_add_neg,
+  rw [mul_neg, mul_one_div, div_div_cancel_left₀ (by positivity), ← sub_eq_add_neg,
     ← sub_eq_add_neg] at hb
   have hsq : ((1 - 1 / (t : ℝ)) ^ ((t : ℝ) / 2)) ^ 2 = (1 - 1 / (t : ℝ)) ^ t := by
     rw [← rpow_natCast (_ ^ _), ← rpow_mul h0, Nat.cast_ofNat, div_mul_cancel₀ _ two_ne_zero,
