@@ -19,7 +19,7 @@ between real numbers that the proof needs. Here `t` is the integer part of
 ## Main definitions
 
 * `MulticolourRamsey.UpperBound.epsilon`: the constant `ε`.
-* `MulticolourRamsey.UpperBound.delta`: the constant `δ`.
+* `MulticolourRamsey.δ`: the constant `δ`.
 * `MulticolourRamsey.UpperBound.t`: the integer `t`.
 
 ## Main statements
@@ -35,10 +35,12 @@ between real numbers that the proof needs. Here `t` is the integer part of
 
 open Real
 
-namespace MulticolourRamsey.UpperBound
+namespace MulticolourRamsey
 
 /-- The constant `δ = 2 ^ (-160) * r ^ (-12)` of Theorem 5.1. -/
-noncomputable def delta (r : ℕ) : ℝ := ((2 : ℝ) ^ 160 * (r : ℝ) ^ 12)⁻¹
+noncomputable def δ (r : ℕ) : ℝ := ((2 : ℝ) ^ 160 * (r : ℝ) ^ 12)⁻¹
+
+namespace UpperBound
 
 /-- The constant `ε = 2 ^ (-50) * r ^ (-4)` of the proof of Theorem 5.1. -/
 noncomputable def epsilon (r : ℕ) : ℝ := ((2 : ℝ) ^ 50 * (r : ℝ) ^ 4)⁻¹
@@ -88,9 +90,9 @@ lemma epsilon_pos (hr : 2 ≤ r) : 0 < epsilon r := by
   unfold epsilon
   positivity
 
-lemma delta_pos (hr : 2 ≤ r) : 0 < delta r := by
+lemma δ_pos (hr : 2 ≤ r) : 0 < δ r := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
-  unfold delta
+  unfold δ
   positivity
 
 lemma epsilon_mul_cast_le (hr : 2 ≤ r) : epsilon r * r ≤ (2 ^ 50)⁻¹ := by
@@ -102,36 +104,36 @@ lemma epsilon_le (hr : 2 ≤ r) : epsilon r ≤ (2 ^ 50)⁻¹ := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   nlinarith [epsilon_mul_cast_le hr, epsilon_pos hr]
 
-lemma epsilon_pow_three (hr : 2 ≤ r) : epsilon r ^ 3 = 2 ^ 10 * delta r := by
+lemma epsilon_pow_three (hr : 2 ≤ r) : epsilon r ^ 3 = 2 ^ 10 * δ r := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
-  unfold epsilon delta
+  unfold epsilon δ
   field_simp
 
-lemma one_le_delta_mul (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) : 1 ≤ delta r * k := by
+lemma one_le_δ_mul (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) : 1 ≤ δ r * k := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   have hκ : (2 : ℝ) ^ 200 * (r : ℝ) ^ 20 ≤ k := mod_cast hk
-  rw [delta, inv_mul_eq_div, one_le_div (by positivity)]
+  rw [δ,inv_mul_eq_div, one_le_div (by positivity)]
   nlinarith [pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ r) (by grind : 12 ≤ 20),
     pow_pos (by linarith : (0 : ℝ) < r) 20]
 
-lemma exp_delta_mul_le (hr : 2 ≤ r) (k : ℕ) : exp (delta r * k) ≤ (r : ℝ) ^ k := by
+lemma exp_δ_mul_le (hr : 2 ≤ r) (k : ℕ) : exp (δ r * k) ≤ (r : ℝ) ^ k := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
-  have hδ : delta r ≤ 1 / 2 := by
-    rw [delta, one_div]
+  have hδ : δ r ≤ 1 / 2 := by
+    rw [δ,one_div]
     refine inv_anti₀ (by norm_num) ?_
     nlinarith [one_le_pow₀ (by linarith : (1 : ℝ) ≤ r) (n := 12)]
   rw [mul_comm, exp_nat_mul]
   refine pow_le_pow_left₀ (exp_pos _).le (le_trans ?_ hR) k
-  refine (exp_bound_div_one_sub_of_interval (delta_pos hr).le (by linarith)).trans ?_
+  refine (exp_bound_div_one_sub_of_interval (δ_pos hr).le (by linarith)).trans ?_
   rw [div_le_iff₀ (by linarith)]
   linarith
 
-lemma one_le_exp_neg_mul_pow (hr : 2 ≤ r) (k : ℕ) : 1 ≤ exp (-(delta r * k)) * (r : ℝ) ^ k := by
+lemma one_le_exp_neg_mul_pow (hr : 2 ≤ r) (k : ℕ) : 1 ≤ exp (-(δ r * k)) * (r : ℝ) ^ k := by
   rw [exp_neg, inv_mul_eq_div, one_le_div (exp_pos _)]
-  exact exp_delta_mul_le hr k
+  exact exp_δ_mul_le hr k
 
 lemma two_le_exp_neg_mul_pow (hr : 2 ≤ r) (hk : 1 ≤ k) :
-    2 ≤ exp (-(delta r * k)) * (r : ℝ) ^ (r * k) := by
+    2 ≤ exp (-(δ r * k)) * (r : ℝ) ^ (r * k) := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   rw [← Nat.sub_add_cancel (by grind [Nat.mul_le_mul_right k hr] : k + 1 ≤ r * k), pow_add,
     pow_succ]
@@ -213,7 +215,7 @@ lemma pow_div_le_t (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) :
 
 lemma two_mul_exp_le_one_add_pow (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : ℕ}
     (hs : epsilon r ^ 2 * k ≤ s) :
-    2 * exp (delta r * k) ≤ (1 + epsilon r) ^ s := by
+    2 * exp (δ r * k) ≤ (1 + epsilon r) ^ s := by
   have hε := epsilon_pos hr
   refine le_trans ?_ (pow_le_pow_left₀ (exp_pos _).le
     (exp_half_le_one_add hε.le ((epsilon_le hr).trans (by norm_num))) s)
@@ -222,15 +224,15 @@ lemma two_mul_exp_le_one_add_pow (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s
     (by linarith [add_one_le_exp (1 : ℝ)] : (2 : ℝ) ≤ exp 1) (exp_pos _).le) ?_
   rw [← exp_add, exp_le_exp]
   nlinarith [mul_le_mul_of_nonneg_right hs (by positivity : 0 ≤ epsilon r / 2),
-    one_le_delta_mul hr hk,
-    (by rw [epsilon_pow_three hr] : epsilon r ^ 3 * k = 2 ^ 10 * delta r * k)]
+    one_le_δ_mul hr hk,
+    (by rw [epsilon_pow_three hr] : epsilon r ^ 3 * k = 2 ^ 10 * δ r * k)]
 
 /-- If at least `ε ^ 2 * k` Erdős–Szekeres steps were taken, the remaining set is larger than
 the bound of Erdős and Szekeres for the Ramsey number that is left. -/
 lemma pow_sub_le_of_epsilon_sq_mul_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : ℕ}
     (hs : epsilon r ^ 2 * k ≤ s) (hsk : s ≤ r * k) :
     (r : ℝ) ^ (r * k - s) ≤ ((1 + epsilon r) / r) ^ s *
-      (exp (-(delta r * k)) * (r : ℝ) ^ (r * k) / 2) := by
+      (exp (-(δ r * k)) * (r : ℝ) ^ (r * k) / 2) := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   rw [div_pow, ← Nat.sub_add_cancel hsk, pow_add, Nat.add_sub_cancel]
   refine le_div_mul_of_two_le_mul (by positivity) (by positivity) ?_
@@ -258,7 +260,7 @@ steps. -/
 lemma pow_sub_le_of_le_epsilon_sq_mul (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : ℕ}
     (hs : s ≤ epsilon r ^ 2 * k) :
     (r : ℝ) ^ (r * k - (k + s + 1)) ≤ ((1 + epsilon r) / r) ^ s *
-      (exp (-(delta r * k)) * (r : ℝ) ^ (r * k) / 2) := by
+      (exp (-(δ r * k)) * (r : ℝ) ^ (r * k) / 2) := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   rw [div_pow, ← Nat.sub_add_cancel (by grind [add_add_le_mul hr hk hs] : k + s + 1 ≤ r * k),
     pow_add, Nat.add_sub_cancel, pow_succ, pow_add]
@@ -339,11 +341,11 @@ lemma one_le_inv_mul_t (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) :
     pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ r) (by grind : 3 ≤ 17),
     pow_pos (by linarith : (0 : ℝ) < r) 17]
 
-lemma delta_mul_le_inv_mul_t (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) :
-    delta r * k ≤ (2 ^ 47 * (r : ℝ) ^ 3)⁻¹ * t r k := by
+lemma δ_mul_le_inv_mul_t (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) :
+    δ r * k ≤ (2 ^ 47 * (r : ℝ) ^ 3)⁻¹ * t r k := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   have ht0 : (0 : ℝ) ≤ t r k := Nat.cast_nonneg _
-  rw [delta, inv_mul_eq_div, inv_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  rw [δ,inv_mul_eq_div, inv_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [mul_le_mul_of_nonneg_right (le_mul_t hr hk)
       (by positivity : (0 : ℝ) ≤ 2 ^ 47 * (r : ℝ) ^ 3),
     mul_le_mul_of_nonneg_left
@@ -364,10 +366,10 @@ lemma ten_mul_inv_mul_t_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) :
 (δ * k + 1) / t`, multiplied by `t`. -/
 lemma exponent_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) :
     t r k * (2 ^ 13 * (r : ℝ) ^ 3 / (2 ^ 30 * (r : ℝ) ^ 3) ^ 2) +
-      4 * (epsilon r * r * t r k) + delta r * k + 1 ≤
+      4 * (epsilon r * r * t r k) + δ r * k + 1 ≤
         (t r k : ℝ) ^ 2 / (6 * k) := by
   rw [two_pow_thirteen_mul_div_sq_eq_inv hr, epsilon_mul_cast_eq hr]
-  linarith [one_le_inv_mul_t hr hk, delta_mul_le_inv_mul_t hr hk,
+  linarith [one_le_inv_mul_t hr hk, δ_mul_le_inv_mul_t hr hk,
     ten_mul_inv_mul_t_le hr hk]
 
 /-- The inequality at the centre of the third numerical hypothesis of the book theorem. -/
@@ -375,7 +377,7 @@ lemma exp_pow_mul_exp_mul_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : �
     (hs : s ≤ epsilon r ^ 2 * k) :
     exp (2 ^ 13 * (r : ℝ) ^ 3 / (2 ^ 30 * (r : ℝ) ^ 3) ^ 2) ^ t r k *
         exp (-((t r k : ℝ) ^ 2 / (6 * k))) * 2 * (r : ℝ) ^ s ≤
-      exp (-(delta r * k)) *
+      exp (-(δ r * k)) *
         ((1 / (r : ℝ) - 2 * epsilon r) ^ t r k * (r : ℝ) ^ t r k) := by
   rw [← mul_pow]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
@@ -396,7 +398,7 @@ lemma exp_div_pow_mul_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : ℕ} 
     (hm : m ≤ exp (-((t r k : ℝ) ^ 2 / (6 * k))) * (r : ℝ) ^ (r * k - t r k)) :
     (exp (2 ^ 13 * (r : ℝ) ^ 3 / (2 ^ 30 * (r : ℝ) ^ 3) ^ 2) /
         (1 / (r : ℝ) - 2 * epsilon r)) ^ t r k * m ≤
-      ((1 + epsilon r) / r) ^ s * (exp (-(delta r * k)) * (r : ℝ) ^ (r * k) / 2) := by
+      ((1 + epsilon r) / r) ^ s * (exp (-(δ r * k)) * (r : ℝ) ^ (r * k) / 2) := by
   have hR : (2 : ℝ) ≤ r := mod_cast hr
   have hp := sub_two_mul_epsilon_pos hr
   refine le_trans (mul_le_mul_of_nonneg_left hm (by positivity)) ?_
@@ -406,4 +408,6 @@ lemma exp_div_pow_mul_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : ℕ} 
     (by positivity) (exp_pos _).le (one_le_pow₀ (by linarith [epsilon_pos hr]))
     (exp_pow_mul_exp_mul_le hr hk hs)
 
-end MulticolourRamsey.UpperBound
+end UpperBound
+
+end MulticolourRamsey

@@ -1,14 +1,9 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "MulticolourRamseyPalomar.Challenge",
+  "solution_module": "MulticolourRamseyPalomar.Solution",
   "theorem_names": [
-    "SimpleGraph.exists_eventually_ramseyNumber_le_exp_mul_pow'",
     "SimpleGraph.ramseyNumber_le_exp_mul_pow'",
-    "SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'",
-    "SimpleGraph.exists_isClique_le_card_of_ramseyNumber_le'",
-    "MulticolourRamsey.exists_isMonoBook_card_eq'",
-    "MulticolourRamsey.exists_minColDensity_boost'",
-    "MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge'"
+    "SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

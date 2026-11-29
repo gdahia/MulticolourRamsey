@@ -55,7 +55,7 @@ lemma exists_isClique_of_epsilon_sq_mul_le (hK : 2 ≤ card K) {k : ℕ}
     (hbook : ∀ i, χ.IsMonoBook i (S i) W) (hS : ∀ i, #(S i) ≤ k)
     (hs : epsilon (card K) ^ 2 * k ≤ (∑ i, #(S i) : ℕ))
     (hW : ((1 + epsilon (card K)) / card K) ^ (∑ i, #(S i)) *
-      (exp (-(delta (card K) * k)) * (card K : ℝ) ^ (card K * k) / 2) ≤ #W) :
+      (exp (-(δ (card K) * k)) * (card K : ℝ) ^ (card K * k) / 2) ≤ #W) :
     ∃ (c : K) (M : Finset V), (χ.labelGraph c).IsClique (M : Set V) ∧ k ≤ #M := by
   classical
   have hsum : ∑ i, (k - #(S i)) = card K * k - ∑ i, #(S i) := by
@@ -80,7 +80,7 @@ lemma exists_isClique_of_le_epsilon_sq_mul (hK : 2 ≤ card K) {k : ℕ}
     (hk : 2 ^ 200 * card K ^ 20 ≤ k) {χ : TopEdgeLabeling V K} {W : Finset V} {s : ℕ}
     (hs : s ≤ epsilon (card K) ^ 2 * k)
     (hW : ((1 + epsilon (card K)) / card K) ^ s *
-      (exp (-(delta (card K) * k)) * (card K : ℝ) ^ (card K * k) / 2) ≤ #W)
+      (exp (-(δ (card K) * k)) * (card K : ℝ) ^ (card K * k) / 2) ≤ #W)
     (hdeg : ∀ i, ∀ w ∈ W,
       (1 / (card K : ℝ) - epsilon (card K)) * #W - 1 ≤ #(colNeighbors χ i w ∩ W)) :
     ∃ (c : K) (M : Finset V), (χ.labelGraph c).IsClique (M : Set V) ∧ k ≤ #M := by
@@ -111,7 +111,7 @@ omit [DecidableEq V] [DecidableEq K] in
 `k ≥ 2 ^ 200 * r ^ 20`. -/
 lemma exists_isClique_card_ge (hK : 2 ≤ card K) {k : ℕ} (hk : 2 ^ 200 * card K ^ 20 ≤ k)
     (χ : TopEdgeLabeling V K)
-    (hV : exp (-(delta (card K) * k)) * (card K : ℝ) ^ (card K * k) / 2 ≤ card V) :
+    (hV : exp (-(δ (card K) * k)) * (card K : ℝ) ^ (card K * k) / 2 ≤ card V) :
     ∃ (c : K) (M : Finset V), (χ.labelGraph c).IsClique (M : Set V) ∧ k ≤ #M := by
   classical
   obtain ⟨S, W, -, -, hbook, hcard, hdeg⟩ :=
@@ -137,7 +137,7 @@ open MulticolourRamsey MulticolourRamsey.UpperBound
 Then `R_r(k) ≤ exp (-δ * k) * r ^ (r * k)` for every `k ≥ 2 ^ 200 * r ^ 20`. -/
 theorem ramseyNumber_le_exp_mul_pow {K : Type*} [Fintype K] {k : ℕ} (hr : 2 ≤ card K)
     (hk : 2 ^ 200 * card K ^ 20 ≤ k) :
-    ramseyNumber (fun _ : K ↦ k) ≤ exp (-delta (card K) * k) * card K ^ (card K * k) := by
+    ramseyNumber (fun _ : K ↦ k) ≤ exp (-δ (card K) * k) * card K ^ (card K * k) := by
   classical
   have hx := two_le_exp_neg_mul_pow (k := k) hr
     (le_trans (Nat.pos_of_ne_zero (by positivity)) hk)
@@ -147,14 +147,14 @@ theorem ramseyNumber_le_exp_mul_pow {K : Type*} [Fintype K] {k : ℕ} (hr : 2 �
   intro χ
   refine exists_isClique_card_ge hr hk χ ?_
   rw [Fintype.card_fin]
-  linarith [Nat.sub_one_lt_floor (exp (-(delta (card K) * k)) * (card K : ℝ) ^ (card K * k))]
+  linarith [Nat.sub_one_lt_floor (exp (-(δ (card K) * k)) * (card K : ℝ) ^ (card K * k))]
 
 /-- **Theorem 1.1**. For every `r ≥ 2` there is `δ > 0` such that
 `R_r(k) ≤ exp (-δ * k) * r ^ (r * k)` for every sufficiently large `k`. -/
 theorem exists_eventually_ramseyNumber_le_exp_mul_pow {r : ℕ} (hr : 2 ≤ r) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in Filter.atTop,
       ramseyNumber (fun _ : Fin r ↦ k) ≤ exp (-δ * k) * r ^ (r * k) := by
-  refine ⟨delta r, delta_pos hr, Filter.eventually_atTop.2 ⟨2 ^ 200 * r ^ 20, ?_⟩⟩
+  refine ⟨δ r, δ_pos hr,Filter.eventually_atTop.2 ⟨2 ^ 200 * r ^ 20, ?_⟩⟩
   intro k hk
   simpa using ramseyNumber_le_exp_mul_pow (K := Fin r) (k := k) (by simpa using hr)
     (by simpa using hk)

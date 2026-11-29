@@ -31,7 +31,9 @@ public import MulticolourRamsey.UpperBound.Numerics
 
 The exponential improvement of the upper bound of Erdős and Szekeres for the `r`-colour Ramsey
 numbers, from Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabudhe and Tiba,
-*Upper bounds for multicolour Ramsey numbers*, arXiv:2410.17197.
+*Upper bounds for multicolour Ramsey numbers*, J. Amer. Math. Soc. 39 (2026), 765–780,
+[doi:10.1090/jams/1069](https://doi.org/10.1090/jams/1069). The results are numbered as in
+[arXiv:2410.17197v2](https://arxiv.org/abs/2410.17197v2).
 
 ## Main statements
 
