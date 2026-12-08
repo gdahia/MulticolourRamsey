@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MulticolourRamsey.BookAlgorithm.State
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # The parameters of the proof of the book theorem
@@ -210,7 +211,7 @@ lemma eight_mul_log_mul_div_sqrt_lambda₀ (hr : 0 < r) (hp0 : 0 < p) (hp1 : p �
 
 lemma exp_neg_nine_mul_le (hr : 0 < r) : exp (-(9 * (r : ℝ))) ≤ beta r / r := by
   have h8 : exp 2 ^ (4 * r) = exp (8 * r) := by
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -261,7 +262,7 @@ lemma exp_neg_le_pow_of_le (hr : 0 < r) (hp0 : 0 < p) (hp1 : p ≤ 1) (hμ : 2 ^
   rw [(by ring : 4 * log (μ ^ 2 / p) * t / lambda₀ r p μ * log (μ ^ 2 / p) =
       4 * log (μ ^ 2 / p) ^ 2 / lambda₀ r p μ * t),
     four_mul_log_sq_div_lambda₀ hr hp0 hp1 hμ] at h
-  rw [← exp_log hp0, ← exp_nat_mul, exp_le_exp]
+  rw [← exp_log hp0, ← exp_natCast_mul, exp_le_exp]
   linarith [mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (α := ℝ) b),
     div_mul_eq_mul_div ((2 : ℝ) ^ 12 * (r : ℝ) ^ 3) (μ ^ 2) (t : ℝ)]
 
@@ -274,7 +275,7 @@ lemma exp_neg_le_one_sub_pow (hμ : 2 ^ 10 ≤ μ) {n : ℕ} (hn : n ≤ 2 * t) 
   refine le_trans ?_ (pow_le_pow_of_le_one (by linarith) (by linarith) hn)
   refine le_trans (le_of_eq ?_) (pow_le_pow_left₀ (exp_nonneg _)
     (exp_neg_two_mul_le_one_sub hx0 hx) (2 * t))
-  rw [← exp_nat_mul]
+  rw [← exp_natCast_mul]
   congr 1
   push_cast
   ring
@@ -282,7 +283,7 @@ lemma exp_neg_le_one_sub_pow (hμ : 2 ^ 10 ≤ μ) {n : ℕ} (hn : n ≤ 2 * t) 
 lemma sub_pow_mul_exp_div_pow_eq (p μ c : ℝ) (n t : ℕ) :
     (p - 3 * delta p μ / 4) ^ n * (exp c / p) ^ t =
       p ^ n / p ^ t * ((1 - 3 / 4 / μ ^ 2) ^ n * exp (t * c)) := by
-  rw [exp_nat_mul, delta, (by ring : p - 3 * (p / μ ^ 2) / 4 = p * (1 - 3 / 4 / μ ^ 2)),
+  rw [exp_natCast_mul, delta, (by ring : p - 3 * (p / μ ^ 2) / 4 = p * (1 - 3 / 4 / μ ^ 2)),
     mul_pow, div_pow]
   ring
 
@@ -335,7 +336,7 @@ lemma exp_neg_le_epsilon_pow (hr : 0 < r) (hp0 : 0 < p) (hp1 : p ≤ 1)
   refine le_trans (le_of_eq ?_) ((pow_le_pow_left₀ (exp_nonneg _)
     (exp_neg_le_epsilon hr hp0 hp1 hμ) (2 * r * t)).trans
     (pow_le_pow_of_le_one (epsilon_pos hr _).le (epsilon_le_one hr _) hn))
-  rw [← exp_nat_mul]
+  rw [← exp_natCast_mul]
   congr 1
   push_cast
   ring

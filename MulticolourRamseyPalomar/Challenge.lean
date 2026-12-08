@@ -6,8 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
+public import TauCeti.Combinatorics.Ramsey.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.TypeStar
 
@@ -21,32 +20,18 @@ The main results of Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Saha
 `δ r = 2 ^ (-160) * r ^ (-12)` and `k ≥ 2 ^ 200 * r ^ 20`, the `r`-color Ramsey number satisfies
 `R_r(k) ≤ exp (-δ r * k) * r ^ (r * k)` (Theorem 5.1, the explicit form of Theorem 1.1), and there
 is `δ > 0` such that `R(k, k) ≤ exp (-δ * k) * 4 ^ k` for all sufficiently large `k` (the case of
-two colors of Theorem 1.1). A labeling of the edges of the complete graph on `V` with colors in
-`K` is a `SimpleGraph.TopEdgeLabeling V K`, and a clique of color `c` is a clique of the graph
-`χ.labelGraph c` of the edges of color `c`.
+two colors of Theorem 1.1). The Ramsey number `TauCeti.ramseyNumber n` of `n : K → ℕ` is the
+least `N` such that every labeling of the edges of the complete graph on `Fin N` with colors in
+`K` has, for some color `c`, a clique of `n c` vertices all of whose edges have color `c`, and
+`R(k, k)` is `TauCeti.ramseyNumber ![k, k]`.
 
 The proofs are in `Solution.lean`.
 -/
 
 @[expose] public section
 
-open Finset Real
+open Finset Real TauCeti
 open Fintype (card)
-
-namespace SimpleGraph
-
-/-- The Ramsey number of `n : K → ℕ`: the least `N` such that every labeling of the edges of the
-complete graph on `Fin N` with colors in `K` has, for some color `c`, a clique of color `c` with
-`n c` vertices. -/
-noncomputable def ramseyNumber {K : Type*} (n : K → ℕ) : ℕ :=
-  sInf {N | ∀ χ : TopEdgeLabeling (Fin N) K, ∃ (c : K) (s : Finset (Fin N)),
-    (χ.labelGraph c).IsClique (s : Set (Fin N)) ∧ n c ≤ #s}
-
-/-- The diagonal Ramsey number `R(k, k)`. -/
-noncomputable def diagonalRamsey (k : ℕ) : ℕ :=
-  ramseyNumber ![k, k]
-
-end SimpleGraph
 
 /-- The constant `δ = 2 ^ (-160) * r ^ (-12)` of Theorem 5.1. -/
 noncomputable def MulticolourRamsey.δ (r : ℕ) : ℝ :=
@@ -66,8 +51,8 @@ theorem ramseyNumber_le_exp_mul_pow' {K : Type*} [Fintype K] {k : ℕ} (hr : 2 �
 /-- The case of two colors of Theorem 1.1, the theorem of Campos, Griffiths, Morris and
 Sahasrabudhe: there is `δ > 0` such that `R(k, k) ≤ exp (-δ * k) * 4 ^ k` for every sufficiently
 large `k`. -/
-theorem exists_eventually_diagonalRamsey_le_exp_mul_pow' :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in Filter.atTop, diagonalRamsey k ≤ exp (-δ * k) * 4 ^ k :=
+theorem exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow' :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in Filter.atTop, ramseyNumber ![k, k] ≤ exp (-δ * k) * 4 ^ k :=
   sorry
 
 end SimpleGraph

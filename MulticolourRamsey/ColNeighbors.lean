@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Colour neighbourhoods

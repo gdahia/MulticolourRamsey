@@ -12,10 +12,17 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
+# The Mathlib commit that TauCeti pins in its `lake-manifest.json`.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+
+# Ramsey numbers: `TauCeti.ramseyNumber` and its API.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "f98bd9c3c208db35fc8f57a4d28b8c152fb83008"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

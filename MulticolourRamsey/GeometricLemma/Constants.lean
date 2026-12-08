@@ -10,6 +10,7 @@ import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Order.Field.Power
 import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Data.EReal.Inv
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
 
 /-!

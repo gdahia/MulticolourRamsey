@@ -22,7 +22,6 @@ public import MulticolourRamsey.GeometricLemma.TailEstimate
 public import MulticolourRamsey.KeyLemma
 public import MulticolourRamsey.MonoBook
 public import MulticolourRamsey.RamseyBounds
-public import MulticolourRamsey.RamseyNumber
 public import MulticolourRamsey.UpperBound
 public import MulticolourRamsey.UpperBound.Numerics
 
@@ -33,7 +32,8 @@ The exponential improvement of the upper bound of Erdős and Szekeres for the `r
 numbers, from Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabudhe and Tiba,
 *Upper bounds for multicolour Ramsey numbers*, J. Amer. Math. Soc. 39 (2026), 765–780,
 [doi:10.1090/jams/1069](https://doi.org/10.1090/jams/1069). The results are numbered as in
-[arXiv:2410.17197v2](https://arxiv.org/abs/2410.17197v2).
+[arXiv:2410.17197v2](https://arxiv.org/abs/2410.17197v2). The Ramsey numbers are
+`TauCeti.ramseyNumber` from the TauCeti library.
 
 ## Main statements
 
@@ -42,10 +42,9 @@ numbers, from Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabud
   `k`.
 * `SimpleGraph.ramseyNumber_le_exp_mul_pow`: Theorem 5.1, the bound with
   `δ = 2 ^ (-160) * r ^ (-12)` for `k ≥ 2 ^ 200 * r ^ 20`.
-* `SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow`: the case of two colours.
+* `SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow`: the case of two colours.
 * `MulticolourRamsey.exists_isMonoBook_card_eq`: Theorem 2.1, the book theorem.
 * `MulticolourRamsey.exists_minColDensity_boost`: Lemma 2.2, the key lemma.
 * `MulticolourRamsey.exists_beta_mul_exp_le_sum_dotProduct_ge`: Lemma 3.1, the geometric lemma.
 * `MulticolourRamsey.exists_isMonoBook_colNeighbors_ge`: Lemma 5.2.
-* `SimpleGraph.exists_isClique_le_card_of_ramseyNumber_le`: Ramsey's theorem.
 -/

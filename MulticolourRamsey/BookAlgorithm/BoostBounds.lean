@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
 
 /-!

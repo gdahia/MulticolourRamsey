@@ -11,6 +11,7 @@ public import MulticolourRamsey.GeometricLemma.Constants
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 import MulticolourRamsey.GeometricLemma.TailEstimate
 
 /-!

@@ -8,6 +8,8 @@ module
 public import MulticolourRamsey.GeometricLemma.Constants
 public import MulticolourRamsey.GeometricLemma.SpecialFunction
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The tail estimate of the geometric lemma
@@ -53,7 +55,7 @@ lemma exp_add_one_mul_exp_neg_le (j : ℕ) : exp (j + 1) * exp (-(2 * j)) ≤ 3 
   have h1 : exp (-1) ≤ 1 / 2 := by
     rw [exp_neg, one_div]
     exact inv_anti₀ two_pos (by linarith [add_one_le_exp 1])
-  rw [← exp_add, (by ring : (j : ℝ) + 1 + -(2 * j) = 1 + j * (-1)), exp_add, exp_nat_mul]
+  rw [← exp_add, (by ring : (j : ℝ) + 1 + -(2 * j) = 1 + j * (-1)), exp_add, exp_natCast_mul]
   exact mul_le_mul exp_one_lt_three.le (pow_le_pow_left₀ (exp_pos _).le h1 j) (by positivity)
     (by norm_num)
 

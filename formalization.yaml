@@ -68,6 +68,13 @@ related_formalizations:
       The proofs use Mathlib's finite sums and products, multinomial coefficients, power series
       of the hyperbolic cosine and real analysis. Mathlib has no Ramsey numbers and none of the
       results of the paper.
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: >-
+      A Lake dependency, pinned to commit f98bd9c3c208db35fc8f57a4d28b8c152fb83008. The statements
+      use its Ramsey numbers TauCeti.ramseyNumber from TauCeti.Combinatorics.Ramsey.Basic. The
+      proofs use its finite Ramsey theorem and its recursion for multicolor Ramsey numbers,
+      TauCeti.ramseyNumber_add_card_le.
 
 status:
   scope: >-
@@ -91,7 +98,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Five instructions in turn. The first asked the agent to formalize the paper in the
+        Six instructions in turn. The first asked the agent to formalize the paper in the
         manner of the maintainer's other recent formalization repositories, with the definitions
         of Ramsey numbers of Bhavik Mehta's ExponentialRamsey. The second asked it to make the
         repository follow the maintainer's standards for Palomar submissions, and the third to
@@ -99,7 +106,9 @@ automation:
         submissions as the example. The fourth asked it to name the constant delta of
         Theorem 5.1 by its symbol and to remove the existential form of Theorem 1.1 from
         Challenge.lean, and the fifth to cite the version published in the Journal of the
-        American Mathematical Society while keeping the numbering of the preprint.
+        American Mathematical Society while keeping the numbering of the preprint. The sixth
+        asked it to add the TauCeti library as a dependency and to use its Ramsey numbers in
+        place of the project's own.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia.
@@ -117,14 +126,19 @@ automation:
     MulticolourRamsey.δ in the library and in Challenge.lean, and left Theorem 1.1 to the
     library, since Theorem 5.1 states it with the explicit constant. Finally, the agent
     replaced the arXiv reference by the published one in Challenge.lean, the root module, the
-    README and this file, after checking the volume, pages and DOI against Crossref. Every proof
-    is checked by Lean.
+    README and this file, after checking the volume, pages and DOI against Crossref. When the
+    maintainer asked for the Ramsey numbers of TauCeti, the agent moved Lean and Mathlib to the
+    versions TauCeti pins, deleted the project's definitions of ramseyNumber and diagonalRamsey
+    with their file of Ramsey's theorem, and rewrote the bounds of Erdős and Szekeres and the
+    proofs of the main results on TauCeti's lemmas. Theorem 2 now states R(k, k) as
+    TauCeti.ramseyNumber ![k, k] and was renamed to match. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    The colors are the elements of a finite type K with r elements. The Ramsey number of
-    n : K -> N is the least N such that every labeling of the edges of the complete graph on
-    Fin N has, for some color c, a clique of color c with n c vertices. R_r(k) is the Ramsey
+    The colors are the elements of a finite type K with r elements. The Ramsey number
+    TauCeti.ramseyNumber n of n : K -> N is the least N such that every labeling of the edges of
+    the complete graph on Fin N has, for some color c, a set of n c vertices all of whose edges
+    have color c. R_r(k) is the Ramsey
     number of the constant function k on K, and R(k, k) is the Ramsey number of ![k, k].
     Theorem 5.1 is stated for every finite type of colors with r >= 2 elements.
 
@@ -144,23 +158,22 @@ alignment:
         For every finite type of colors with r >= 2 elements. Proved as
         SimpleGraph.ramseyNumber_le_exp_mul_pow in MulticolourRamsey.UpperBound.
     - source: "Theorem 1.1 for two colors"
-      lean: "SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'"
+      lean: "SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow'"
       module: "MulticolourRamseyPalomar.Challenge"
       status: "proved"
       note: >-
-        The theorem of Campos, Griffiths, Morris and Sahasrabudhe. Proved as
-        SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow in
+        The theorem of Campos, Griffiths, Morris and Sahasrabudhe, with R(k, k) written as
+        TauCeti.ramseyNumber ![k, k]. Proved as
+        SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow in
         MulticolourRamsey.UpperBound.
-    - source: "The Ramsey number R_r(k)"
-      lean: "SimpleGraph.ramseyNumber"
-      module: "MulticolourRamsey.RamseyNumber"
-    - source: "The diagonal Ramsey number R(k, k)"
-      lean: "SimpleGraph.diagonalRamsey"
-      module: "MulticolourRamsey.RamseyNumber"
+    - source: "The Ramsey numbers R_r(k) and R(k, k)"
+      lean: "TauCeti.ramseyNumber"
+      module: "TauCeti.Combinatorics.Ramsey.Basic"
     - source: "The constant delta = 2^(-160) r^(-12) of Theorem 5.1"
       lean: "MulticolourRamsey.δ"
       module: "MulticolourRamsey.UpperBound.Numerics"
 
 acknowledgements: >-
-  Lean 4 and Mathlib; Bhavik Mehta's ExponentialRamsey, whose definitions of Ramsey numbers
-  this formalization follows; the Palomar registry template.
+  Lean 4 and Mathlib; the TauCeti library, whose Ramsey numbers the statements use; Bhavik
+  Mehta's ExponentialRamsey, whose definitions the first version of this formalization
+  followed; the Palomar registry template.

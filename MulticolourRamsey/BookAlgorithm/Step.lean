@@ -8,7 +8,9 @@ module
 public import MulticolourRamsey.BookAlgorithm.State
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 import MulticolourRamsey.KeyLemma
 
 /-!

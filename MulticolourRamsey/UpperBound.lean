@@ -6,8 +6,10 @@ Authors: Gabriel Dahia
 module
 
 public import MulticolourRamsey.MonoBook
-public import MulticolourRamsey.RamseyNumber
 public import MulticolourRamsey.UpperBound.Numerics
+public import TauCeti.Combinatorics.Ramsey.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 import MulticolourRamsey.BookTheorem
 import MulticolourRamsey.ErdosSzekeres
 import MulticolourRamsey.RamseyBounds
@@ -32,13 +34,13 @@ some colour in `W` extends one of the books to a clique with `k` vertices.
 
 * `SimpleGraph.ramseyNumber_le_exp_mul_pow`: Theorem 5.1.
 * `SimpleGraph.exists_eventually_ramseyNumber_le_exp_mul_pow`: Theorem 1.1.
-* `SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow`: the case of two colours, for
-  the diagonal Ramsey numbers.
+* `SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow`: the case of two colours,
+  for the diagonal Ramsey numbers `ramseyNumber ![k, k]`.
 -/
 
 public section
 
-open Finset Real
+open Finset Real TauCeti
 open Fintype (card)
 
 namespace MulticolourRamsey
@@ -69,9 +71,9 @@ lemma exists_isClique_of_epsilon_sq_mul_le (hK : 2 ≤ card K) {k : ℕ}
     refine Nat.cast_le (α := ℝ).1 ((Nat.cast_le.2 (ramseyNumber_le_card_pow_sum hK _)).trans ?_)
     rw [hsum, Nat.cast_pow]
     exact (pow_sub_le_of_epsilon_sq_mul_le hK hk hs hsk).trans hW
-  obtain ⟨c, M, hM, hMc, hc⟩ := exists_isClique_subset_of_ramseyNumber_le χ hR
-  exact ⟨c, S c ∪ M, (hbook c).isClique_union hM hMc,
-    by grind [(hbook c).card_union hM]⟩
+  obtain ⟨c, M, hM, hMc⟩ := (ramseyProp_ramseyNumber _).exists_isNClique_subset χ hR
+  exact ⟨c, S c ∪ M, (hbook c).isClique_union hM hMc.isClique,
+    by grind [(hbook c).card_union hM, hMc.card_eq]⟩
 
 /-- The case of few Erdős–Szekeres steps: the book theorem gives a monochromatic `(t, m)`-book
 with `m` at least `ramseyNumber (k, …, k, k - t)`, and hence a clique of some colour with `k`
@@ -96,14 +98,13 @@ lemma exists_isClique_of_le_epsilon_sq_mul (hK : 2 ≤ card K) {k : ℕ}
     (mul_le_mul_of_nonneg_right (by grind) (by positivity)) (pow_div_le_t hK hk)
     (fun i x hx ↦ by linarith [hdeg i x hx]) (div_rpow_le hK hk hs hw)
     fun _ ↦ (exp_div_pow_mul_le hK hk hs (Nat.floor_le (by positivity))).trans hW
-  obtain ⟨c, M, hM, hMc, hc⟩ := exists_isClique_subset_of_ramseyNumber_le χ
-    (n := Function.update (fun _ ↦ k) i (k - t (card K) k)) (W := B)
-    (hB ▸ Nat.le_floor (ramseyNumber_update_const_le hK i (three_le_t hK hk)
-      (t_le _ k)))
+  obtain ⟨c, M, hM, hMc⟩ := (ramseyProp_ramseyNumber _).exists_isNClique_subset χ
+    (f := Function.update (fun _ ↦ k) i (k - t (card K) k)) (A := B)
+    (hB ▸ Nat.le_floor (ramseyNumber_update_const_le hK i (three_le_t hK hk) (t_le _ k)))
   rcases eq_or_ne c i with rfl | hci
-  · exact ⟨c, A ∪ M, hbook.isClique_union hM hMc,
-      by grind [hbook.card_union hM, Function.update_self, t_le (card K) k]⟩
-  · exact ⟨c, M, hMc, by rwa [Function.update_of_ne hci] at hc⟩
+  · exact ⟨c, A ∪ M, hbook.isClique_union hM hMc.isClique,
+      by grind [hbook.card_union hM, hMc.card_eq, Function.update_self, t_le (card K) k]⟩
+  · exact ⟨c, M, hMc.isClique, by simp [hMc.card_eq, hci]⟩
 
 omit [DecidableEq V] [DecidableEq K] in
 /-- Every labelling with `r ≥ 2` colours of the complete graph on at least
@@ -142,12 +143,16 @@ theorem ramseyNumber_le_exp_mul_pow {K : Type*} [Fintype K] {k : ℕ} (hr : 2 �
   have hx := two_le_exp_neg_mul_pow (k := k) hr
     (le_trans (Nat.pos_of_ne_zero (by positivity)) hk)
   rw [neg_mul]
-  refine le_trans (Nat.cast_le.2 ((ramseyNumber_le_card ?_).trans_eq (Fintype.card_fin _)))
+  refine le_trans (Nat.cast_le.2 (RamseyProp.ramseyNumber_le ?_))
     (Nat.floor_le (le_trans (by grind) hx))
+  rw [ramseyProp_iff]
   intro χ
-  refine exists_isClique_card_ge hr hk χ ?_
-  rw [Fintype.card_fin]
-  linarith [Nat.sub_one_lt_floor (exp (-(δ (card K) * k)) * (card K : ℝ) ^ (card K * k))]
+  refine (exists_isClique_card_ge hr hk χ ?_).elim ?_
+  · rw [Fintype.card_fin]
+    linarith [Nat.sub_one_lt_floor (exp (-(δ (card K) * k)) * (card K : ℝ) ^ (card K * k))]
+  · rintro c ⟨M, hM, hkM⟩
+    obtain ⟨s, hsM, hs⟩ := exists_subset_card_eq hkM
+    exact ⟨c, s, hM.subset (coe_subset.2 hsM), hs⟩
 
 /-- **Theorem 1.1**. For every `r ≥ 2` there is `δ > 0` such that
 `R_r(k) ≤ exp (-δ * k) * r ^ (r * k)` for every sufficiently large `k`. -/
@@ -161,12 +166,12 @@ theorem exists_eventually_ramseyNumber_le_exp_mul_pow {r : ℕ} (hr : 2 ≤ r) :
 
 /-- The diagonal Ramsey numbers satisfy `R(k) ≤ exp (-δ * k) * 4 ^ k` for some `δ > 0` and every
 sufficiently large `k`. This is the theorem of Campos, Griffiths, Morris and Sahasrabudhe. -/
-theorem exists_eventually_diagonalRamsey_le_exp_mul_pow :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in Filter.atTop, diagonalRamsey k ≤ exp (-δ * k) * 4 ^ k := by
+theorem exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in Filter.atTop, ramseyNumber ![k, k] ≤ exp (-δ * k) * 4 ^ k := by
   obtain ⟨δ, hδ, h⟩ := exists_eventually_ramseyNumber_le_exp_mul_pow (le_refl 2)
   refine ⟨δ, hδ, h.mono ?_⟩
   intro k hk
-  rw [diagonalRamsey, (funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩) : ![k, k] = fun _ : Fin 2 ↦ k),
+  rw [(funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩) : ![k, k] = fun _ : Fin 2 ↦ k),
     (by norm_num [pow_mul] : (4 : ℝ) ^ k = ((2 : ℕ) : ℝ) ^ (2 * k))]
   exact hk
 

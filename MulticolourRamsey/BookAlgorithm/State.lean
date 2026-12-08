@@ -11,7 +11,9 @@ public import MulticolourRamsey.ColourDensity
 public import MulticolourRamsey.GeometricLemma.Constants
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 import MulticolourRamsey.BookAlgorithm.BoostBounds
 
 /-!

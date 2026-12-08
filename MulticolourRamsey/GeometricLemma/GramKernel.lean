@@ -8,6 +8,8 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Gram kernels

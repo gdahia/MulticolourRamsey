@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import MulticolourRamsey.ColNeighbors
 import Mathlib.Order.ConditionallyCompleteLattice.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Minimum colour densities

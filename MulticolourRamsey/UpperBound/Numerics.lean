@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
 
 /-!
 # The numerical estimates of the proof of the upper bound
@@ -122,7 +123,7 @@ lemma exp_δ_mul_le (hr : 2 ≤ r) (k : ℕ) : exp (δ r * k) ≤ (r : ℝ) ^ k 
     rw [δ,one_div]
     refine inv_anti₀ (by norm_num) ?_
     nlinarith [one_le_pow₀ (by linarith : (1 : ℝ) ≤ r) (n := 12)]
-  rw [mul_comm, exp_nat_mul]
+  rw [mul_comm, exp_natCast_mul]
   refine pow_le_pow_left₀ (exp_pos _).le (le_trans ?_ hR) k
   refine (exp_bound_div_one_sub_of_interval (δ_pos hr).le (by linarith)).trans ?_
   rw [div_le_iff₀ (by linarith)]
@@ -219,7 +220,7 @@ lemma two_mul_exp_le_one_add_pow (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s
   have hε := epsilon_pos hr
   refine le_trans ?_ (pow_le_pow_left₀ (exp_pos _).le
     (exp_half_le_one_add hε.le ((epsilon_le hr).trans (by norm_num))) s)
-  rw [← exp_nat_mul]
+  rw [← exp_natCast_mul]
   refine le_trans (mul_le_mul_of_nonneg_right
     (by linarith [add_one_le_exp (1 : ℝ)] : (2 : ℝ) ≤ exp 1) (exp_pos _).le) ?_
   rw [← exp_add, exp_le_exp]
@@ -316,7 +317,7 @@ lemma pow_le_exp_mul (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : ℕ}
   have hε := epsilon_pos hr
   refine (pow_le_pow_left₀ (by linarith) (by linarith [add_one_le_exp (r : ℝ)] :
     (r : ℝ) ≤ exp r) s).trans ?_
-  rw [← exp_nat_mul, exp_le_exp]
+  rw [← exp_natCast_mul, exp_le_exp]
   nlinarith [mul_le_mul_of_nonneg_right hs (by linarith : (0 : ℝ) ≤ r),
     mul_le_mul_of_nonneg_left (epsilon_mul_le_t hr hk)
       (by positivity : 0 ≤ epsilon r * r)]
@@ -385,7 +386,7 @@ lemma exp_pow_mul_exp_mul_le (hr : 2 ≤ r) (hk : 2 ^ 200 * r ^ 20 ≤ k) {s : �
   refine le_trans (mul_le_mul (mul_le_mul_of_nonneg_left
     (by linarith [add_one_le_exp (1 : ℝ)] : (2 : ℝ) ≤ exp 1) (by positivity))
     (pow_le_exp_mul hr hk hs) (by positivity) (by positivity)) ?_
-  rw [← exp_nat_mul, ← exp_nat_mul]
+  rw [← exp_natCast_mul, ← exp_natCast_mul]
   simp only [← exp_add]
   rw [exp_le_exp]
   linarith [exponent_le hr hk]

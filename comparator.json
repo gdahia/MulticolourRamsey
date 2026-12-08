@@ -3,7 +3,7 @@
   "solution_module": "MulticolourRamseyPalomar.Solution",
   "theorem_names": [
     "SimpleGraph.ramseyNumber_le_exp_mul_pow'",
-    "SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'"
+    "SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

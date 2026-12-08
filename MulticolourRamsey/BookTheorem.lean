@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MulticolourRamsey.MonoBook
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 import MulticolourRamsey.BookAlgorithm.Termination
 
 /-!

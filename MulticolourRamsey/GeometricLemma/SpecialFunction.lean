@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Complex.Trigonometric
 public import MulticolourRamsey.GeometricLemma.GramKernel
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The special function of the geometric lemma

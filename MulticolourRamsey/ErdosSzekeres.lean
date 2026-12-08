@@ -8,6 +8,8 @@ module
 public import Mathlib.Basic.Real.Basic
 public import MulticolourRamsey.MonoBook
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Erdős–Szekeres steps

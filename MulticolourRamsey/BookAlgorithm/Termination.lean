@@ -7,7 +7,9 @@ module
 
 public import MulticolourRamsey.BookAlgorithm.Parameters
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 import MulticolourRamsey.BookAlgorithm.BoostBounds
 import MulticolourRamsey.BookAlgorithm.Step
 

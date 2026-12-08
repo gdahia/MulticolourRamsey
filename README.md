@@ -8,8 +8,8 @@ Ramsey number satisfies $R_r(k) \le e^{-\delta k} r^{rk}$ for all sufficiently l
 (Theorem 1.1), with the explicit $\delta$ of Theorem 5.1. For $r = 2$ this is the theorem of
 Campos, Griffiths, Morris and Sahasrabudhe,
 [*An exponential improvement for diagonal Ramsey*](https://arxiv.org/abs/2303.09521), with a
-different proof. The definition of the Ramsey numbers follows Bhavik Mehta's
-[ExponentialRamsey](https://github.com/b-mehta/ExponentialRamsey).
+different proof. The Ramsey numbers are `TauCeti.ramseyNumber` from the
+[TauCeti](https://github.com/TauCetiProject/TauCeti) library.
 
 The theorems of the paper are numbered as in version 2 of the arXiv preprint,
 [arXiv:2410.17197v2](https://arxiv.org/abs/2410.17197v2).
@@ -24,17 +24,19 @@ $$R_r(k) \le e^{-\delta k} r^{rk},$$
 where $\delta = 2^{-160} r^{-12}$ is `MulticolourRamsey.δ r` and $R_r(k)$ is the least $N$ such
 that every labeling of the edges of the complete graph on $N$ vertices with $r$ colors has a
 clique of $k$ vertices whose edges all have the same color. In Lean, $R_r(k)$ is
-`ramseyNumber fun _ : K ↦ k`, with the colors taken from any finite type `K` with $r$ elements.
+`TauCeti.ramseyNumber fun _ : K ↦ k`, with the colors taken from any finite type `K` with $r$
+elements.
 
-**Theorem 2** (`SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow`, the case $r = 2$
-of Theorem 1.1 of the paper). There is $\delta > 0$ such that, for all sufficiently large $k$,
+**Theorem 2** (`SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow`, the case
+$r = 2$ of Theorem 1.1 of the paper). There is $\delta > 0$ such that, for all sufficiently large
+$k$,
 
 $$R(k, k) \le e^{-\delta k} 4^k,$$
 
-where the diagonal Ramsey number $R(k, k) = R_2(k)$ is `SimpleGraph.diagonalRamsey k`.
+where the diagonal Ramsey number $R(k, k) = R_2(k)$ is `TauCeti.ramseyNumber ![k, k]`.
 
 [Challenge.lean](MulticolourRamseyPalomar/Challenge.lean) states these two theorems in terms of
-Mathlib, under the library names with a prime and with `sorry` placeholders.
+Mathlib and TauCeti, under the library names with a prime and with `sorry` placeholders.
 [Solution.lean](MulticolourRamseyPalomar/Solution.lean) proves each of them by the library
 theorem. The library and the solution contain no `sorry`, and the theorems depend on no axioms
 other than `propext`, `Classical.choice` and `Quot.sound`.
@@ -45,7 +47,6 @@ other than `propext`, `Classical.choice` and `Quot.sound`.
 | --- | --- |
 | `ColNeighbors.lean` | The neighborhoods of one color |
 | `ColourDensity.lean` | The minimum densities $p_i(X, Y)$ |
-| `RamseyNumber.lean` | Ramsey numbers, Ramsey's theorem, the recursion of Erdős and Szekeres |
 | `MonoBook.lean` | Monochromatic books |
 | `GeometricLemma/` | The constants $\beta$ and $C$, Gram kernels, the function $f$ and its tail estimate |
 | `GeometricLemma.lean` | The geometric lemma |
@@ -63,11 +64,11 @@ and the use of AI coding agents.
 ## Verification
 
 `Challenge.lean` imports only the Mathlib modules `Mathlib.Analysis.Complex.Exponential`,
-`Mathlib.Analysis.SpecialFunctions.Pow.Real`, `Mathlib.Combinatorics.SimpleGraph.Clique`,
-`Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling` and `Mathlib.Tactic.TypeStar`. It
-defines `ramseyNumber`, `diagonalRamsey` and `δ` as in the library and states Theorems 1 and 2
-as `SimpleGraph.ramseyNumber_le_exp_mul_pow'` and
-`SimpleGraph.exists_eventually_diagonalRamsey_le_exp_mul_pow'` with `sorry`. `comparator.json`
+`Mathlib.Analysis.SpecialFunctions.Pow.Real` and `Mathlib.Tactic.TypeStar`, and the TauCeti
+module `TauCeti.Combinatorics.Ramsey.Basic`, which defines `TauCeti.ramseyNumber`. It defines
+`δ` as in the library and states Theorems 1 and 2 as `SimpleGraph.ramseyNumber_le_exp_mul_pow'`
+and `SimpleGraph.exists_eventually_ramseyNumber_fin_two_le_exp_mul_pow'` with `sorry`.
+`comparator.json`
 names these theorems, `MulticolourRamseyPalomar.Challenge` and
 `MulticolourRamseyPalomar.Solution` as the modules to compare, no definitions, and `propext`,
 `Classical.choice` and `Quot.sound` as the permitted axioms. The two modules sit in
@@ -76,8 +77,8 @@ names these theorems, `MulticolourRamseyPalomar.Challenge` and
 
 ## Build
 
-The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
-`lake-manifest.json`.
+The Lean, Mathlib and TauCeti versions are pinned in `lean-toolchain`, `lakefile.toml` and
+`lake-manifest.json`. Mathlib is pinned to the commit that TauCeti uses.
 
 ```sh
 lake exe cache get

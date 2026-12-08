@@ -7,18 +7,21 @@ module
 
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Data.Nat.Choose.Multinomial
-public import MulticolourRamsey.RamseyNumber
+public import TauCeti.Combinatorics.Ramsey.Basic
 import Mathlib.Algebra.CharP.Defs
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Algebra.Order.Field.Power
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Data.EReal.Inv
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import TauCeti.Combinatorics.Ramsey.UpperBound
 
 /-!
 # The bounds of Erdős and Szekeres for multicolour Ramsey numbers
 
-The recursion `ramseyNumber_le_sum_add_two_sub_card` bounds the Ramsey number of `n : K → ℕ` by
+The recursion `TauCeti.ramseyNumber_add_card_le` bounds the Ramsey number of `n : K → ℕ` by
 the sum of the Ramsey numbers obtained by decreasing one coordinate of `n`. The multinomial
 coefficient satisfies the same recursion with equality, and so does `r ^ ∑ c, n c` up to a factor,
 where `r` is the number of colours. Both therefore bound the Ramsey number when `r ≥ 2`.
@@ -36,7 +39,7 @@ where `r` is the number of colours. Both therefore bound the Ramsey number when 
 
 public section
 
-open Finset Real
+open Finset Real TauCeti
 open Fintype (card)
 
 namespace SimpleGraph
@@ -58,7 +61,7 @@ lemma ramseyNumber_le_card_pow_sum (hK : 2 ≤ card K) (n : K → ℕ) :
   induction hs : ∑ c, n c using Nat.strong_induction_on generalizing n with
   | _ s ih =>
     by_cases h : ∃ c, n c ≤ 1
-    · exact (ramseyNumber_le_one h).trans (Nat.one_le_pow _ _ (by grind))
+    · exact (ramseyNumber_le_one_iff.2 h).trans (Nat.one_le_pow _ _ (by grind))
     · push Not at h
       obtain ⟨c₀⟩ : Nonempty K := Fintype.card_pos_iff.1 (by grind)
       have hsum : ∑ c, ramseyNumber (Function.update n c (n c - 1)) ≤ card K ^ s := by
@@ -68,7 +71,7 @@ lemma ramseyNumber_le_card_pow_sum (hK : 2 ≤ card K) (n : K → ℕ) :
             (by grind [sum_update_pred_add_one (h c).le])
         · rw [card_univ, smul_eq_mul, ← pow_succ',
             (by grind [sum_update_pred_add_one (h c₀).le] : s - 1 + 1 = s)]
-      grind [ramseyNumber_le_sum_add_two_sub_card h]
+      grind [ramseyNumber_add_card_le n h]
 
 /-- Decreasing the coordinate `c` of `n` multiplies the multinomial coefficient by
 `n c / ∑ x, n x`. -/
@@ -104,7 +107,7 @@ lemma ramseyNumber_le_multinomial (hK : 2 ≤ card K) (n : K → ℕ) :
   induction hs : ∑ c, n c using Nat.strong_induction_on generalizing n with
   | _ s ih =>
     by_cases h : ∃ c, n c ≤ 1
-    · exact (ramseyNumber_le_one h).trans (Nat.multinomial_pos _ _)
+    · exact (ramseyNumber_le_one_iff.2 h).trans (Nat.multinomial_pos _ _)
     · push Not at h
       have : Nonempty K := Fintype.card_pos_iff.1 (by grind)
       have hsum : ∑ c, ramseyNumber (Function.update n c (n c - 1)) ≤
@@ -113,7 +116,7 @@ lemma ramseyNumber_le_multinomial (hK : 2 ≤ card K) (n : K → ℕ) :
         intro c _
         exact ih _ (by grind [sum_update_pred_add_one (h c).le]) _ rfl
       rw [← sum_multinomial_update fun c ↦ (h c).le]
-      grind [ramseyNumber_le_sum_add_two_sub_card h]
+      grind [ramseyNumber_add_card_le n h]
 
 omit [DecidableEq K] in
 lemma multinomial_le_card_pow_sum (n : K → ℕ) :
